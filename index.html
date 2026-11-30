@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta name="chapterbox-build" content="2026-11-29-daily-ladder">
+<meta name="chapterbox-build" content="2026-11-30-task-paced">
 <title>ChapterBox — split long lectures into chapter videos</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%23ff4e45'/><path d='M40 30v40l32-20z' fill='white'/></svg>">
 <style>
@@ -189,6 +189,7 @@ a.bmk{cursor:grab}
 .ladder-path li{border:1px solid var(--line);border-radius:8px 8px 4px 4px;padding:12px 3px;background:var(--panel2);text-align:center;min-width:0;font-size:14px}
 .ladder-path li:first-child{border-color:var(--accent);background:var(--track)}
 .ladder-path small{display:block;color:var(--muted);font-size:12px;margin-top:5px}
+.pace-tasks{padding:0;margin:0;list-style:none}.pace-tasks label{display:flex;align-items:center;gap:.6rem;color:var(--text);margin:.3rem 0;cursor:pointer}.pace-tasks input{width:auto}
 .ladder-fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:18px 0}
 .ladder-fields label{display:grid;gap:6px;font-size:14px;min-width:0}.ladder-fields input{width:100%;min-width:0}
 .ladder .hint{margin:0}.ladder .row{flex-wrap:wrap}
@@ -826,6 +827,7 @@ function loadStore(){
 }
 let saveWarned = false, liveT = 0, liveWatch = false;
 function save(){
+  syncTaskCompletions();
   diffCache.clear();
   if(liveWatch){ clearTimeout(liveT); liveT = setTimeout(liveTick, 10000); }   // the live calendar link follows changes a few seconds after you stop
   try{ localStorage.setItem(KEY, JSON.stringify(store)); }
@@ -1213,6 +1215,7 @@ function render(){
   $('#emptyView').hidden = !empty; $('#homeView').hidden = empty || watch; $('#watchView').hidden = !watch;
   $('#homeBtn').classList.toggle('on', any && !watch);
   try{ drawNav(); }catch(e){ console.error(e); }
+  if(ladderOn() && any && !store.settings.ladder.taskDays?.[dayKey()]) todaySched();
   if(empty){ renderEmpty(); return; }
   if(!watch){ renderHome(); return; }
   renderTitlebar(); renderPlaylist(); renderNow(); renderPlayerNote(); renderBar();
@@ -1816,8 +1819,8 @@ function pruneOffs(){
   for(const x of planOwners()) if(x.plan.off) x.plan.off = x.plan.off.filter(d => d >= k);
 }
 // "start slowly": begin with s minutes a day and add d minutes every e days, counted from the day the plan started
-function slowOf(p){
-  if(ladderOn()) return null; // One shared ladder replaces overlapping per-course ramps.
+function slowOf(p, active = ladderOn()){
+  if(active) return null; // One shared ladder replaces overlapping per-course ramps.
   if(p.slow && p.slow.s) return p.slow;
   if(p.ramp){ const m = Math.max(5, +p.minutes || 60); return {s: Math.max(5, Math.round(m / 10) * 5), d: Math.max(5, Math.round(m / 20) * 5), e: 7}; }   // plans from the old "start light" switch
   return null;
@@ -2111,23 +2114,38 @@ function planTable(o, p, g){
   }
   return html + '</table>';
 }
+function pacePlanOption(){
+  return `<div class="pl-way"><label class="chk"><input type="checkbox" id="taskPace" ${ladderOn() ? 'checked' : ''}><b>Start slow</b></label><span class="hint">Use one pace across all courses. Finish the tasks on your timetable to increase the next study day's limit.</span></div>`;
+}
+function savePlanPace(enabled, maximum){
+  if(enabled === ladderOn()) return;
+  if(enabled){
+    const max = Math.max(5, Math.min(600, maximum));
+    const start = Math.min(max, Math.max(20, ladderNextChapter()?.minutes || 0));
+    store.settings.ladder = {on: true, start, max, step: 5, from: dayKey(), pauses: [], taskDays: {}};
+    store.settings.cal = {...store.settings.cal, on: true};
+  }else store.settings.ladder.on = false;
+  for(const owner of planOwners()) owner.planToday = null;
+  calBump();
+}
 function planModal(o){
   const defS = Math.max(5, Math.round((store.settings.goal || 60) / 3 / 5) * 5);
   const p0 = o.plan || {mode: 'minutes', minutes: store.settings.goal || 60, date: dayKey(new Date(Date.now() + 30 * 864e5)), days: [1, 2, 3, 4, 5, 6, 0], order: 'course', slow: {s: defS, d: 5, e: 7}, pace: store.settings.pace || 1.5};
-  const pr = ownerProgress(o), n = pr.total - pr.done, today = dayKey(), sl0 = slowOf(p0);
+  const pr = ownerProgress(o), n = pr.total - pr.done, today = dayKey(), sl0 = slowOf(p0, false);
   const g = Object.assign({}, gOffs()), mine = new Set((p0.off || []).filter(d => d >= today));
   openModal(`<h2>📅 Study plan</h2><p class="muted" style="margin:0">${o.order ? '📚 ' : ''}${esc(o.title)} · ${fmt(pr.left)} left in ${n} ${n === 1 ? 'part' : 'chapters'}</p>
     <div class="row" style="margin-top:12px;gap:18px">
       <label class="chk" style="margin:0"><input type="radio" name="pm" value="minutes" ${p0.mode !== 'date' ? 'checked' : ''}> Study <input id="pMin" type="number" min="5" max="600" value="${p0.minutes || 60}" style="width:80px"> minutes a day</label>
       <label class="chk" style="margin:0"><input type="radio" name="pm" value="date" ${p0.mode === 'date' ? 'checked' : ''}> Finish by <input id="pDate" type="date" value="${p0.date || dayKey(new Date(Date.now() + 30 * 864e5))}" min="${today}" style="width:165px"></label>
     </div>
+    ${pacePlanOption()}
     ${simple() ? '<div class="exp">Choose one: study the same number of minutes every day, or pick the date you want to finish by. Chapters stay whole, so a long chapter may take more than your daily target.</div>' : ''}
     <label>Study days</label>
     <div class="daychips">${[1, 2, 3, 4, 5, 6, 0].map(d => `<label><input type="checkbox" value="${d}" ${(p0.days || []).includes(d) ? 'checked' : ''}> ${DAYS[d]}</label>`).join('')}</div>
     ${simple() ? '<div class="exp">The plan only uses the days you tick.</div><details class="adv" id="pAdv"><summary>⚙ More options <span class="muted">start slowly · real study time · order · days off</span></summary>' : ''}
-    <label>📈 Easy → difficult: start slowly, then study a bit longer each week</label>${simple() ? '<div class="exp">Begin with a small daily time and add a few minutes each week. It is easier to get going this way.</div>' : ''}
+    <div id="fixedGrowth"><label>Increase time on a fixed schedule</label>${simple() ? '<div class="exp">Begin with a small daily time and add a few minutes each week. It is easier to get going this way.</div>' : ''}
     <div class="row" style="gap:8px"><label class="chk" style="margin:0"><input type="checkbox" id="pSlow" ${sl0 ? 'checked' : ''}> Start at</label>
-      <span id="pSlowOpts" class="row" style="gap:6px;flex-shrink:1;min-width:0"><input id="pS" type="number" min="5" max="600" value="${sl0 ? sl0.s : defS}" style="width:70px"> min a day, add <input id="pD" type="number" min="0" max="120" value="${sl0 ? sl0.d : 5}" style="width:62px"> min every <select id="pE">${[[1, 'day'], [3, '3 days'], [7, 'week'], [14, '2 weeks']].map(([v, l]) => `<option value="${v}" ${+(sl0 ? sl0.e : 7) === v ? 'selected' : ''}>${l}</option>`).join('')}</select></span></div>
+      <span id="pSlowOpts" class="row" style="gap:6px;flex-shrink:1;min-width:0"><input id="pS" type="number" min="5" max="600" value="${sl0 ? sl0.s : defS}" style="width:70px"> min a day, add <input id="pD" type="number" min="0" max="120" value="${sl0 ? sl0.d : 5}" style="width:62px"> min every <select id="pE">${[[1, 'day'], [3, '3 days'], [7, 'week'], [14, '2 weeks']].map(([v, l]) => `<option value="${v}" ${+(sl0 ? sl0.e : 7) === v ? 'selected' : ''}>${l}</option>`).join('')}</select></span></div></div>
     <label>⏳ Real study time <span class="muted" style="font-weight:400">(your daily time covers pausing, notes and practice)</span></label>${simple() ? '<div class="exp">An hour of video usually takes longer than an hour: you pause, rewind and take notes. Say how long it takes you, so each day fits your real time.</div>' : ''}
     <div class="row" style="gap:6px">A 1-hour lecture takes me <select id="pPace">${paceOpts(paceOf(p0))}</select> plus <input id="pPrac" type="number" min="0" max="240" step="5" value="${p0.practice || 0}" style="width:64px"> min of practice a day</div>
     <label>🧠 Order</label>${simple() ? '<div class="exp">Which parts come first. Course order follows the playlist; the others start with the easier parts.</div>' : ''}
@@ -2145,16 +2163,17 @@ function planModal(o){
   const sameSlow = (a, b) => a && b && +a.s === +b.s && +a.d === +b.d && +a.e === +b.e;
   const read = () => {
     const slow = $('#pSlow').checked ? {s: clamp($('#pS').value, 5, 600, defS), d: clamp($('#pD').value, 0, 120, 0), e: +$('#pE').value || 7} : null;
-    const start = slow ? (o.plan && o.plan.start && sameSlow(slowOf(o.plan), slow) ? o.plan.start : today) : undefined;
+    const start = slow ? (o.plan && o.plan.start && sameSlow(slowOf(o.plan, false), slow) ? o.plan.start : today) : undefined;
     return {mode: $('#modal').querySelector('input[name=pm]:checked').value, minutes: Math.min(600, Math.max(5, Math.round(+$('#pMin').value || 60))), date: $('#pDate').value || dayKey(), days: [...$('#modal').querySelectorAll('.daychips input:checked')].map(x => +x.value), off: [...mine].sort(), order: $('#pOrder').value, slow, start, pace: +$('#pPace').value || 1, practice: clamp($('#pPrac').value, 0, 240, 0)};
   };
   // redraw only when the settings really changed, so leaving a box (change event) never swaps a button out mid-click
   let drawn = '';
   const draw = force => {
-    const p = read(), k = JSON.stringify([p, g]);
+    const p = read(), adaptive = $('#taskPace').checked, k = JSON.stringify([p, g, adaptive]);
+    $('#fixedGrowth').hidden = adaptive;
     $('#pSlowOpts').style.opacity = p.slow ? 1 : .45;
     if(force !== true && k === drawn) return;
-    drawn = k; $('#pHint').textContent = orderHint(o, p.order); $('#planPreview').innerHTML = planTable(o, p, g);
+    drawn = k; $('#pHint').textContent = orderHint(o, p.order); $('#planPreview').innerHTML = adaptive ? '<p class="hint">Your shared timetable will show the tasks that fit your current pace.</p>' : planTable(o, p, g);
   };
   const drawOffs = () => {
     const list = [...new Set([...Object.keys(g), ...mine])].filter(d => d >= today).sort();
@@ -2191,6 +2210,7 @@ function planModal(o){
     p.saved = today; p.v = 8; store.settings.pace = p.pace;
     if(p.mode === 'date') p.base = pl ? pl.budget : 0; else p.target = pl && pl.days.length ? dayKey(pl.days[pl.days.length - 1].date) : today;
     o.plan = p; o.planToday = null; store.settings.offDays = g; pruneOffs();
+    savePlanPace($('#taskPace').checked, p.mode === 'minutes' ? p.minutes : (store.settings.goal || 60));
     if(wasAll !== !!g[today]) planOwners().filter(x => x !== o).forEach(todayChanged);
     save(); closeModal(); render(); toast("📅 Plan saved. Home shows today's part");
   };
@@ -2474,14 +2494,14 @@ function autoPlanModal(){
   const sel = new Set(owners.map(ownerKey)), goal = store.settings.goal || 60;
   const cst = calSet(), free = cst.on && (cst.limit || cst.max > 0 || smartOn()) ? [...Array(7)].map((_, i) => calFreeSecs(plusDays(i))) : null;   // what Auto-schedule leaves free
   openModal(`<h2>🤖 Plan all my courses</h2>
-    <p class="muted" style="margin:0">I'll share your daily time across your courses (bigger ones get more, so they all finish around the same time) and start slowly, adding a little time every week.</p>
+    <p class="muted" style="margin:0">I'll share your daily time across your courses (bigger ones get more, so they all finish around the same time) within the total study time you choose.</p>
     <div class="row" style="margin-top:12px;gap:8px">Study up to <input id="apMin" type="number" min="10" max="900" step="5" value="${goal}" style="width:90px"> minutes a day in total <b id="apHr"></b></div>
     <div class="quick"><span class="muted" style="font-size:12px">A full day:</span>${[2, 3, 4, 5, 6, 8, 10].map(h => `<button class="small" data-aph="${h * 60}">${h} h</button>`).join('')}</div>${free ? `<div class="hint" id="apFree">🗓 Your free study time in the next 7 days: ${fmtDur(Math.min(...free))} to ${fmtDur(Math.max(...free))} a day. Days with less free time get less on their own.</div>` : ''}
     <div class="row" style="margin-top:8px;gap:6px">⏳ A 1-hour lecture takes me <select id="apPace">${paceOpts(store.settings.pace || 1.5)}</select> <span class="muted" style="font-size:12px">(pausing and notes count as study time)</span></div>
     <label>Study days</label>
     <div class="daychips">${[1, 2, 3, 4, 5, 6, 0].map(d => `<label><input type="checkbox" value="${d}" checked> ${DAYS[d]}</label>`).join('')}</div>
-    <label>📈 Easy → difficult</label>
-    <div class="row" style="gap:6px"><label class="chk" style="margin:0"><input type="checkbox" id="apSlow" checked> Start at</label><input id="apS" type="number" min="5" max="720" value="${Math.max(10, Math.round(goal / 3 / 5) * 5)}" style="width:70px"> min a day in total, add <input id="apD" type="number" min="0" max="120" value="5" style="width:62px"> min every <select id="apE"><option value="1">day</option><option value="3">3 days</option><option value="7" selected>week</option><option value="14">2 weeks</option></select></div>
+    ${pacePlanOption()}<div id="fixedGrowth"><label>Increase time on a fixed schedule</label>
+    <div class="row" style="gap:6px"><label class="chk" style="margin:0"><input type="checkbox" id="apSlow" checked> Start at</label><input id="apS" type="number" min="5" max="720" value="${Math.max(10, Math.round(goal / 3 / 5) * 5)}" style="width:70px"> min a day in total, add <input id="apD" type="number" min="0" max="120" value="5" style="width:62px"> min every <select id="apE"><option value="1">day</option><option value="3">3 days</option><option value="7" selected>week</option><option value="14">2 weeks</option></select></div></div>
     <label>🧠 Order</label>
     <div class="row"><select id="apOrder">${orderOpts('course')}</select></div>
     <label>Courses</label>
@@ -2497,8 +2517,9 @@ function autoPlanModal(){
       return {o, p: {mode: 'minutes', minutes: m, days: r.days, order: r.order, off: (o.plan && o.plan.off) || [], slow: r.slow ? {s: Math.min(m, Math.max(2, Math.round(r.slow.s * w))), d: r.slow.d ? Math.max(1, Math.round(r.slow.d * w)) : 0, e: r.slow.e} : null, start: r.slow ? dayKey() : undefined, pace: r.pace}}; });
   };
   const draw = () => {
-    const r = read(), plans = alloc(); $('#apHr').textContent = r.mins >= 60 ? '= ' + fmtDur(r.mins * 60) : ''; $('#modal').querySelectorAll('[data-aph]').forEach(b => b.classList.toggle('on', +b.dataset.aph === r.mins));
+    const r = read(), plans = alloc(); $('#fixedGrowth').hidden = $('#taskPace').checked; $('#apHr').textContent = r.mins >= 60 ? '= ' + fmtDur(r.mins * 60) : ''; $('#modal').querySelectorAll('[data-aph]').forEach(b => b.classList.toggle('on', +b.dataset.aph === r.mins));
     if(!r.days.length){ $('#apPrev').innerHTML = '<p class="muted">Pick at least one study day.</p>'; return; }
+    if($('#taskPace').checked && plans.length){ $('#apPrev').innerHTML = '<p class="hint">The timetable will share one daily limit across these courses and adjust it as you complete tasks.</p>'; return; }
     $('#apPrev').innerHTML = plans.length ? `<table class="plan-table"><tr><th>Course</th><th>Per day</th><th>Study days</th><th>Estimated finish</th></tr>${plans.map(({o, p}) => {
       const pl = computePlan(o, p), end = pl.days.length ? pl.days[pl.days.length - 1].date : null;
       return `<tr><td>${o.order ? '📚 ' : '🎬 '}${esc(o.title)}</td><td class="t">${p.slow ? fmtDur(pl.days.length ? pl.days[0].cap : p.slow.s * 60) + ' → ' : ''}${p.minutes} min</td><td>${pl.days.length}</td><td>${end ? fmtDay(end) : '—'}</td></tr>`; }).join('')}
@@ -2525,6 +2546,7 @@ function autoPlanModal(){
       p.saved = dayKey(); p.v = 8; p.target = pl.days.length ? dayKey(pl.days[pl.days.length - 1].date) : dayKey();
       o.plan = p; o.planToday = null; delete o.planTodayWas;
     }
+    savePlanPace($('#taskPace').checked, r.mins);
     store.settings.goal = r.mins; store.settings.pace = r.pace; save(); closeModal(); view = 'home'; render(); window.scrollTo(0, 0);
     toast(`🤖 Planned ${plans.length} course${plans.length > 1 ? 's' : ''}. Today's mission is on Home`);
   };
@@ -2848,13 +2870,14 @@ function weekModal(w){
     return html + `<tr class="wk"><td colspan="${n}">Week total</td><td class="t">${fmt(wv)}</td><td class="t">${fmt(ws)}</td></tr></table>`;
   };
   const sum = [...tot].map(([o, t]) => `<tr><td>${o.order ? '📚 ' : '🎬 '}${esc(o.title)}</td><td class="t">${fmt(t.v)}</td><td class="t">${fmt(t.s)}</td><td class="t">${ws ? Math.round(t.s / ws * 100) : 0}%</td></tr>`).join('');
-  openModal(`<h2>📋 Week timetable</h2>
+  openModal(`<h2>📋 Week timetable</h2><button class="small" id="weekPace">${ladderOn() ? 'Edit Start slow' : 'Start slow'}</button>
     <div class="row" style="justify-content:space-between;margin-top:6px"><b id="wkRange">${fmtDay(days[0].d)} – ${fmtDay(days[6].d)}</b><div class="row"><button class="small" id="wkPrev" ${w ? '' : 'disabled'}>◀ Earlier</button><button class="small" id="wkNext" ${w < 7 ? '' : 'disabled'}>Later ▶</button><button class="small" id="wkCsv">⬇️ CSV</button><button class="small" id="wkPrint">🖨 Print</button></div></div>
     ${late.length ? `<div class="sm-warn">These courses have video time that does not fit before their finish dates. ${late.map(o => esc(o.title) + ' · ' + fmtDay(parseDay(o.plan.date))).join(', ')}</div>` : ''}
-    <div id="wkBody" class="wk-wrap">${ladderOn() ? '<p class="hint">🌱 Future ladder steps assume you earn each step by studying 80% of the target or finishing a chapter with at least 5 minutes studied. Missed days keep the same level, and the timetable adjusts when you return.</p>' : ''}${planOwners().length ? `<div class="wk-d">${table(3)}</div><div class="wk-m">${table(2)}</div>
+    <div id="wkBody" class="wk-wrap">${ladderOn() ? '<p class="hint">🌱 Future days use the pace earned from your assigned tasks so far. The timetable updates as you finish tasks.</p>' : ''}${planOwners().length ? `<div class="wk-d">${table(3)}</div><div class="wk-m">${table(2)}</div>
       ${sum ? `<table class="plan-table wk-sum"><tr><th>Subject</th><th>Video</th><th>Study time</th><th>Share</th></tr>${sum}<tr class="wk"><td>Total</td><td class="t">${fmt(wv)}</td><td class="t">${fmt(ws)}</td><td class="t">100%</td></tr></table>` : ''}` : '<p class="muted">Make a 📅 plan first. Then your week shows up here.</p>'}</div>
     <div class="hint">Each chapter is one uninterrupted session. Study time includes your pace for pausing and notes, plus any practice that fits. Availability, breaks, and the daily limit follow 🗓 Auto-schedule.</div>
     <div class="actions"><button id="wkCal">🗓 Auto-schedule</button><button class="primary" onclick="closeModal()">Done</button></div>`, true);
+  $('#weekPace').onclick = () => ladderModal();
   $('#wkBody').querySelectorAll('[data-ed]').forEach(b => b.onclick = () => dayModal(b.dataset.ed, () => weekModal(w)));
   $('#wkPrev').onclick = () => weekModal(w - 1); $('#wkNext').onclick = () => weekModal(w + 1); $('#wkCal').onclick = () => calModal();
   $('#wkCsv').onclick = () => { dlFile('chapterbox-week.csv', csv.map(r => r.map(q).join(',')).join('\n') + '\n', 'text/csv'); toast('⬇️ Week timetable downloaded'); };
@@ -2973,40 +2996,106 @@ function ladderConfig(){
   return {...l, start: num(l.start, Math.min(20, max), 5, max), step: num(l.step, 5, 1, 30), max, from: /^\d{4}-\d{2}-\d{2}$/.test(l.from || '') ? l.from : dayKey(), pauses: Array.isArray(l.pauses) ? l.pauses : []};
 }
 function ladderHeld(k, l = ladderConfig()){ return l.pauses.some(p => p.from <= k && (!p.to || p.to >= k)); }
-function ladderLevel(k = dayKey()){
-  const l = ladderConfig(); let cap = l.start, steps = 0;
-  for(const date of Object.keys(store.stats).sort()){
-    if(date < l.from || date >= k || ladderHeld(date, l)) continue;
-    // Completing a whole chapter also earns a step. Otherwise a 30-minute
-    // chapter can leave someone stuck forever at a 40-minute target.
-    const day = store.stats[date], time = studied(day);
-    const earned = time >= cap * 60 * 0.8 || (day?.c > 0 && time >= 300);
-    if(earned && cap < l.max){ cap = Math.min(l.max, cap + l.step); steps++; }
-  }
-  return {cap, steps};
-}
-function ladderStudyDay(k){
-  if(gOffs()[k]) return false;
-  return planOwners().some(o => {
-    const p = o.plan, days = p.days?.length ? p.days : [0, 1, 2, 3, 4, 5, 6];
-    return days.includes(parseDay(k).getDay()) && !offKind(o, k) && ownerProgress(o).done < ownerProgress(o).total;
-  });
-}
-function ladderCap(k, projected = false){
-  if(!ladderOn()) return 0;
+// Older builds recorded minutes and a chapter count, without task identities.
+function migrateTaskPace(){
+  if(!ladderOn() || store.settings.ladder.taskDays) return;
   const l = ladderConfig(), today = dayKey();
-  let cap = ladderLevel(k < today ? k : today).cap;
-  if(projected && k > today && !l.pauses.some(p => !p.to && p.from <= today)){
-    for(let i = 0; i < Math.min(1500, dayDiff(today, k)) && cap < l.max; i++){
-      const date = plusDays(i);
-      if(!ladderStudyDay(date) || ladderHeld(date, l)) continue;
-      const st = calSet(), ov = dayOv(date), manual = ov?.max != null ? ov.max : st.max;
-      const free = freeSlots(date, Math.max(st.early ? 0 : preferredStart(date, st), date === today ? nowMin() + 1 : 0)).reduce((sum, [a, b]) => sum + b - a, 0);
-      const possible = Math.min(manual > 0 ? manual : Infinity, smartOn() ? smartCeil() : Infinity, free + (date === today ? studied(store.stats[date]) / 60 : 0));
-      if(possible >= cap * 0.8) cap = Math.min(l.max, cap + l.step);
-    }
+  let cap = l.start;
+  for(const date of Object.keys(store.stats).sort()){
+    if(date < l.from || date >= today || ladderHeld(date, l)) continue;
+    const day = store.stats[date], seconds = studied(day);
+    if(seconds >= cap * 48 || (day?.c > 0 && seconds >= 300)) cap = Math.min(l.max, cap + l.step);
   }
+  Object.assign(store.settings.ladder, {base: cap, taskDays: {}});
+  save();
+}
+function nextTaskCap(cap, day, config){
+  const tasks = day?.tasks || [];
+  const finished = tasks.filter(task => task.done).length;
+  if(!finished) return cap;
+  if(finished === tasks.length) return Math.min(config.max, cap + config.step);
+  if(finished * 2 < tasks.length) return Math.max(config.start, cap - config.step);
   return cap;
+}
+function ladderLevel(k = dayKey()){
+  migrateTaskPace();
+  const l = ladderConfig();
+  let cap = l.base || l.start;
+  for(const [date, day] of Object.entries(l.taskDays || {}).sort(([a], [b]) => a.localeCompare(b))){
+    if(date < k && !ladderHeld(date, l)) cap = nextTaskCap(cap, day, l);
+  }
+  return {cap, steps: Math.ceil((cap - l.start) / l.step)};
+}
+function ladderCap(k){
+  if(!ladderOn()) return 0;
+  // A forecast can use today's actual results once. Future dates provide no evidence yet.
+  return ladderLevel(k > dayKey() ? plusDays(1) : k).cap;
+}
+function ladderTaskId(piece){
+  return piece.practice ? 'practice:' + ownerKey(piece.o) : JSON.stringify([piece.v.id, String(piece.c.key)]);
+}
+function assignedTasks(sessions){
+  const tasks = new Map();
+  for(const session of sessions) for(const {p, at, vs, secs} of session.parts){
+    const id = ladderTaskId(p);
+    const task = tasks.get(id) || {id, owner: ownerKey(p.o), title: partName(p), done: false, seconds: 0};
+    if(!p.practice){
+      task.video = p.v.id;
+      task.key = p.c.key;
+      task.to = Math.max(task.to || 0, at + vs);
+      task.slice = !p.atomic && (!chapterLen(p.v, p.c) || task.to < chapterLen(p.v, p.c) - 5);
+    }
+    task.seconds += secs;
+    tasks.set(id, task);
+  }
+  return [...tasks.values()];
+}
+// Only today's evidence can change. Watching a different chapter tomorrow cannot
+// retroactively finish yesterday's assignment. Undo follows the same rule.
+function syncTaskCompletions(){
+  if(!ladderOn()) return;
+  const date = dayKey(), day = store.settings.ladder.taskDays?.[date];
+  if(!day) return;
+  for(const task of day.tasks){
+    const v = task.video && store.videos.find(x => x.id === task.video);
+    const complete = task.video
+      ? !!v && (!!v.done?.[task.key] || (task.slice && (v.reach?.[task.key] || 0) >= task.to - 1))
+      : findOwner(task.owner)?.pracDone === date;
+    if(task.done !== complete){ task.done = complete; calMemo = null; }
+  }
+}
+function taskPlanSignature(date){
+  const plans = planOwners().map(o => [ownerKey(o), o.plan.days, o.plan.off, o.plan.mode, o.plan.minutes, o.plan.date, o.plan.pace, o.plan.order, o.plan.practice, o.order]);
+  return hashStr(JSON.stringify([plans, dayOv(date), calSet(), busyOn(date), energyToday(), !!gOffs()[date]]));
+}
+function adaptiveDay(k, pieces, fromMin){
+  const records = store.settings.ladder.taskDays;
+  const signature = taskPlanSignature(k), previous = records[k];
+  const fixed = previous?.signature === signature;
+  const deferred = [], eligible = [];
+  for(const piece of pieces){
+    if(!fixed){ eligible.push(piece); continue; }
+    const task = previous.tasks.find(task => task.id === ladderTaskId(piece));
+    if(!task || task.done){ if(!piece.practice) deferred.push(piece); continue; }
+    const remaining = piece.practice ? task.seconds : Math.ceil((task.to - piece.from) * piece.k);
+    const length = Math.max(0, Math.min(piece.len, remaining));
+    if(length){
+      const videoAlreadyDone = piece.practice && previous.tasks.some(t => t.owner === task.owner && t.video && t.done);
+      eligible.push({...piece, len: length, afterVideo: piece.afterVideo && !videoAlreadyDone});
+    }
+    if(length < piece.len && !piece.practice) deferred.push({...piece, from: piece.from + length / piece.k, len: piece.len - length});
+  }
+  const completed = (previous?.tasks || []).filter(t => t.done);
+  const used = completed.reduce((sum, task) => sum + task.seconds, 0);
+  const result = placeDay(k, eligible, fromMin, used);
+  if(!fixed){
+    const tasks = gOffs()[k] ? [] : [...completed, ...assignedTasks(result.sessions).filter(t => !completed.some(c => c.id === t.id))];
+    records[k] = {signature, tasks};
+    save();
+  }
+  result.leftPieces.push(...deferred);
+  result.left += deferred.reduce((sum, piece) => sum + piece.len, 0);
+  return result;
 }
 function dailyGoalMinutes(k = dayKey()){
   return ladderOn() && k >= ladderConfig().from ? ladderCap(k) : (store.settings.goal || 60);
@@ -3027,23 +3116,52 @@ function ladderNextChapter(){
   return next.sort((a, b) => a.minutes - b.minutes)[0] || null;
 }
 function ladderCard(){
-  if(!ladderOn()) return `<section class="sm ladder"><div class="sm-h"><b>🌱 Daily ladder</b><span class="muted">A gentler way to begin</span><button class="small primary" data-ladder="settings">Start small</button></div><p class="hint">Start with a little study time and add one small step after each day you meet your target. Missed days keep the same level.</p></section>`;
-  const l = ladderConfig(), k = dayKey(), {cap, steps} = ladderLevel(), held = ladderHeld(k), done = studied(store.stats[k]), next = ladderNextChapter();
+  if(!ladderOn()) return `<section class="sm ladder"><div class="sm-h"><b>🌱 Start slow</b><span class="muted">Across all your courses</span><button class="small primary" data-ladder="settings">Start slow</button></div><p class="hint">Increase your pace when you finish the tasks on your timetable.</p></section>`;
+  todaySched();
+  const l = ladderConfig(), k = dayKey(), {cap, steps} = ladderLevel(), held = ladderHeld(k), next = ladderNextChapter();
+  const tasks = l.taskDays[k]?.tasks || [], finished = tasks.filter(t => t.done).length;
+  const forecast = ladderCap(plusDays(1));
   const path = Array.from({length: 5}, (_, i) => {
     const value = Math.min(l.max, cap + (held ? 0 : i * l.step));
     return `<li style="padding-top:${12 + (held ? 0 : Math.min(i, Math.ceil((l.max - cap) / l.step)) * 8)}px"${i ? '' : ' aria-current="step"'}><b>${value} min</b><small>${i ? '+' + i + ' step' + (i > 1 ? 's' : '') : 'Today'}</small></li>`;
   }).join('');
   const limit = studyLimit(k, calSet()) / 60;
   const note = next && next.minutes > limit ? `<p class="hint">Your shortest next whole chapter needs ${next.minutes} min including your study pace. It won't be split or squeezed into today's limit. <button class="small" data-ladder="settings">Adjust starting time</button></p>` : '';
-  return `<section class="sm ladder" aria-label="Daily study ladder"><div class="sm-h"><b>🌱 Daily ladder · Level ${steps + 1}</b><span class="muted">${held ? 'Growth paused' : cap >= l.max ? 'Your comfortable ceiling' : 'One small step at a time'}</span><button class="small" data-ladder="settings">Settings</button></div>
+  return `<section class="sm ladder" aria-label="Daily study ladder"><div class="sm-h"><b>🌱 Start slow · Level ${steps + 1}</b><span class="muted">${held ? 'Growth paused' : cap >= l.max ? 'Your comfortable ceiling' : 'One small step at a time'}</span><button class="small" data-ladder="settings">Settings</button></div>
     <div class="sm-load"><span class="big">${cap} min</span><span class="muted">today across all courses · ceiling ${l.max} min</span></div>
-    <div><div class="bar ${done >= cap * 60 ? 'green' : ''}"><i style="width:${Math.min(100, done / (cap * 60) * 100)}%"></i></div><div class="hint">${Math.floor(done / 60)} min studied${done >= cap * 60 ? ' · Target reached. You can finish here for today.' : ` · ${Math.max(0, Math.ceil(cap - done / 60))} min to your target`}</div></div>
-    <ol class="ladder-path" aria-label="Possible next study levels">${path}</ol>
-    <p class="hint">${held ? 'Stay here as long as you need. Resume when this level feels comfortable.' : `Add ${l.step} min the next day after reaching 80% of your target or finishing a chapter with at least 5 min studied. Missed days hold your level; there is no catch-up jump.`} Upcoming timetable steps assume you earn each step. Activities, breaks and smaller limits still come first.</p>
-    ${limit < cap ? `<p class="hint">Your other daily limit allows ${Math.floor(limit)} min today. The ladder will wait if this is too little to move up.</p>` : ''}${note}
+    <div><b>${finished} of ${tasks.length} assigned tasks complete</b><div class="bar"><i style="width:${tasks.length ? finished / tasks.length * 100 : 0}%"></i></div></div>
+    ${tasks.length ? '<ul class="pace-tasks">' + tasks.map((t,i) => {
+      const subject = findOwner(t.owner)?.title;
+      const label = esc(subject && subject !== t.title ? subject + ' · ' + t.title : t.title) + ' · ' + esc(fmtDur(t.seconds));
+      if(t.slice) return '<li>' + (t.done ? '✓ ' : '') + label + ' · saved as you watch</li>';
+      return '<li><label><input type="checkbox" data-task-check="' + i + '" ' + (t.done ? 'checked' : '') + '> ' + label + '</label></li>';
+    }).join('') + '</ul>' : '<p class="hint">No tasks fit today. Your pace stays the same.</p>'}
+    <p class="hint"><b>Next study day · ${forecast} min</b> at your current completion. ${held ? 'Growth is paused.' : 'Finish every assigned task to earn the next step. Finish less than half and the next day gets one step lighter. A missed day keeps your pace.'}</p>
+    <ol class="ladder-path" aria-label="Possible study levels">${path}</ol>
+    ${limit < cap ? `<p class="hint">Your other daily limit allows ${Math.floor(limit)} min today.</p>` : ''}${note}
     <div class="row"><button class="small" data-ladder="hold">${held ? 'Resume small steps' : 'Stay at this level'}</button><button class="small" data-ladder="reset">Start light again</button></div></section>`;
 }
 function bindLadder(el){
+  el.querySelectorAll('[data-task-check]').forEach(box => {
+    const date = dayKey(), task = store.settings.ladder.taskDays[date]?.tasks[+box.dataset.taskCheck];
+    box.onchange = () => {
+      if(!task || date !== dayKey()){ render(); return; }
+      if(task.video){
+        const video = store.videos.find(v => v.id === task.video);
+        if(!video) return;
+        if(box.checked) markDone(video, task.key);
+        else delete video.done[task.key];
+      }else{
+        const o = findOwner(task.owner);
+        if(!o) return;
+        const stats = statDay(); stats.p ||= {};
+        stats.x = Math.max(0, (stats.x || 0) - (stats.p[task.owner] || 0));
+        if(box.checked){ o.pracDone = date; stats.p[task.owner] = task.seconds; stats.x += task.seconds; }
+        else { delete o.pracDone; delete stats.p[task.owner]; }
+      }
+      save(); render();
+    };
+  });
   el.querySelectorAll('[data-ladder]').forEach(b => b.onclick = () => {
     if(b.dataset.ladder === 'hold'){ ladderHold(!ladderHeld(dayKey())); render(); }
     else ladderModal(b.dataset.ladder === 'reset');
@@ -3055,18 +3173,19 @@ function ladderModal(restart = false){
   const suggested = Math.min(ceiling, Math.max(20, next?.minutes || 20));
   const start = active && !restart ? ladderLevel().cap : Math.min(suggested, 600);
   const max = active ? Math.max(start, l.max) : Math.min(ceiling, Math.max(start, store.settings.goal || 60));
-  openModal(`<h2>🌱 ${restart ? 'Start light again' : 'Daily study ladder'}</h2><p class="muted">Build a habit at a pace that feels manageable. This is one shared daily target for all your courses, including time for notes and practice.</p>
+  openModal(`<h2>🌱 ${restart ? 'Start light again' : 'Start slow'}</h2><p class="muted">Build a habit at a pace that feels manageable. This is one shared daily target for all your courses, including time for notes and practice.</p>
     <form id="ladderForm"><div class="ladder-fields"><label>Start today (minutes)<input id="ladderStart" type="number" min="5" max="600" step="1" required value="${start}"></label><label>Add per step (minutes)<input id="ladderStep" type="number" min="1" max="30" step="1" required value="${l.step}"></label><label>Daily ceiling (minutes)<input id="ladderMax" type="number" min="5" max="600" step="1" required value="${max}"></label></div>
-    <p class="hint">A step unlocks the next day after you study at least 80% of that day's target, or finish a chapter with at least 5 minutes studied. That way, whole chapters won't leave you stuck between levels. Missed days don't increase it. “Stay at this level” pauses growth until you resume.</p>
+    <p class="hint">Finish all assigned tasks to add one step on your next study day. Completing at least half holds your pace. Completing fewer than half takes one step back, down to your starting time. If you skip a day, your pace stays the same.</p>
     ${next ? `<p class="hint">The shortest next chapter in your plans needs <b>${next.minutes} min</b> with your study pace: ${esc(next.title)}. Choose a starting time that fits a whole chapter. A longer chapter will wait if it can't fit.</p>` : '<p class="hint">Chapters stay whole. Add a course plan to create timetable sessions.</p>'}
     <p class="hint">Your study hours, activities and daily limits still apply. This replaces weekly and per-course growth while enabled. ${active ? 'Changing these numbers begins a fresh ladder today; your course progress is kept.' : 'Auto-schedule turns on with the ladder.'}</p>
-    <p id="ladderError" role="alert" hidden></p><div class="actions">${active ? '<button type="button" id="ladderOff">Turn off ladder</button>' : ''}<button type="button" onclick="closeModal()">Cancel</button><button class="primary" type="submit">${active ? 'Save ladder' : 'Start my ladder'}</button></div></form>`, true);
+    <p id="ladderError" role="alert" hidden></p><div class="actions">${active ? '<button type="button" id="ladderOff">Turn off ladder</button>' : ''}<button type="button" onclick="closeModal()">Cancel</button><button class="primary" type="submit">${active ? 'Save ladder' : 'Enable Start slow'}</button></div></form>`, true);
   $('#ladderForm').onsubmit = e => {
     e.preventDefault();
     const start = +$('#ladderStart').value, step = +$('#ladderStep').value, max = +$('#ladderMax').value, error = $('#ladderError');
     if(![start, step, max].every(Number.isInteger) || start < 5 || max > 600 || max < start || step < 1 || step > 30){ error.textContent = 'Use whole minutes: start at 5 or more, add 1–30, and set a ceiling at least as high as the start (up to 600).'; error.hidden = false; return; }
+    if(active && !restart && start === ladderLevel().cap && max === l.max && step === l.step){ closeModal(); return; }
     smartApply(() => {
-      store.settings.ladder = {on: true, start, step, max, from: dayKey(), pauses: []};
+      store.settings.ladder = {on: true, start, step, max, from: dayKey(), pauses: [], taskDays: {}};
       store.settings.cal = {...store.settings.cal, on: true};
       for(const o of planOwners()) o.planToday = null;
     }, true);
@@ -3413,11 +3532,11 @@ function fillSlots(slots, pieces, settings, budget){
   const practiceLeft = pending.filter(piece => piece.practice).reduce((total, piece) => total + piece.len, 0);
   return {sessions, left, leftPieces, practiceLeft};
 }
-function placeDay(k, pieces, fromMin){
+function placeDay(k, pieces, fromMin, assignedDone = 0){
   const st = dayCfg(k), all = freeSlots(k, fromMin);
   const pref = Math.max(preferredStart(k, st), fromMin || 0);
   const completed = k === dayKey() ? studied(store.stats[k]) : 0;
-  const budget = Math.max(0, studyLimit(k, st) - completed);
+  const budget = Math.max(0, studyLimit(k, st) - Math.max(completed, assignedDone));
   const fill = start => {
     const slots = all.map(([a, b]) => [Math.max(a, start), b]).filter(([a, b]) => b > a);
     return fillSlots(slots, pieces, st, budget);
@@ -3476,8 +3595,12 @@ function planSessions(n){
     for(const x of pending) (canStudy(x, k) ? carry : later).push(x);
     pending = later;
     const pieces = [...carry, ...(by.get(k) || [])];
+    const adaptive = k === k0 && ladderOn();
+    if(!pieces.length && !adaptive) continue;
+    if(adaptive) migrateTaskPace();
+    const ordered = k === k0 ? energySort(pieces) : pieces;
+    const r = adaptive ? adaptiveDay(k, ordered, nowMin() + 1) : placeDay(k, ordered, k === k0 ? nowMin() + 1 : 0);
     if(!pieces.length) continue;
-    const r = placeDay(k, k === k0 ? energySort(pieces) : pieces, k === k0 ? nowMin() + 1 : 0);
     days.set(k, {...r, pieces});
     if(r.leftPieces && r.leftPieces.length) pending = [...r.leftPieces, ...pending];
   }
@@ -3541,6 +3664,7 @@ function promptDailyActivities(){
   activitiesModal(dayKey(), {checkin: true});
 }
 function withStudyCheck(then){
+  if(ladderOn() && !store.settings.ladder.taskDays?.[dayKey()]) todaySched();
   if(studyCheckNeeded()) activitiesModal(dayKey(), {start: then});
   else then();
 }
@@ -3576,7 +3700,8 @@ function activitiesModal(k, {start, done, back, checkin = false} = {}){
       <button type="button" class="small" id="activityAdd">＋ Add activity</button>
       ${hours.to < hours.from ? `<p class="hint">Times before ${fmtClock(hours.to)} count as the next morning of this study day.</p>` : ''}
       ${energy ? `<label class="activity-energy">Energy today <select id="activityEnergy"><option value="med">Normal</option><option value="low">Low</option><option value="high">High</option></select></label>` : ''}
-      ${today && ladderOn() ? `<div class="pl-way"><b>🌱 Today's ladder: ${ladderCap(k)} min across all courses</b><label class="activity-energy">How should the pace feel? <select id="activityLadder"><option value="grow" ${ladderHeld(k) ? '' : 'selected'}>Build up in small steps</option><option value="hold" ${ladderHeld(k) ? 'selected' : ''}>Stay at this level until I resume</option></select></label><p class="hint">Earn the next step by reaching 80% of your target, or finishing a chapter with at least 5 minutes studied. Busy or missed days never create extra catch-up work.</p></div>` : ''}
+      ${today && ladderOn() ? `<div class="pl-way"><b>🌱 Today's ladder: ${ladderCap(k)} min across all courses</b><label class="activity-energy">How should the pace feel? <select id="activityLadder"><option value="grow" ${ladderHeld(k) ? '' : 'selected'}>Build up in small steps</option><option value="hold" ${ladderHeld(k) ? 'selected' : ''}>Stay at this level until I resume</option></select></label><p class="hint">Finish today’s assigned tasks to earn the next step. Busy or missed days never create extra catch-up work.</p></div>` : ''}
+      ${today && !ladderOn() ? pacePlanOption() : ''}
       <p id="activityError" role="alert" hidden></p>
       <div class="actions"><button type="button" id="activityCancel">Cancel</button><button class="primary" id="activitySave" type="submit"></button></div>
     </form>`, true);
@@ -3605,7 +3730,7 @@ function activitiesModal(k, {start, done, back, checkin = false} = {}){
   $('#activityCancel').onclick = () => { closeModal(); if(back) back(); };
   $('#activityForm').onsubmit = event => {
     event.preventDefault();
-    if((start || checkin) && k !== dayKey()){ activitiesModal(dayKey(), {start, checkin}); return; }
+    if(today && k !== dayKey()){ activitiesModal(dayKey(), {start, checkin}); return; }
     const blocks = [];
     for(const row of rows.children){
       const value = name => row.querySelector(`[name="${name}"]`).value;
@@ -3621,6 +3746,7 @@ function activitiesModal(k, {start, done, back, checkin = false} = {}){
     const level = $('#activityEnergy')?.value;
     const growth = $('#activityLadder')?.value;
     if(growth) ladderHold(growth === 'hold');
+    if($('#taskPace')?.checked) savePlanPace(true, store.settings.goal || 60);
     saveDailyActivities(k, blocks.sort((a, b) => a.a - b.a));
     closeModal();
     if(level) energyApply(level);
@@ -3711,7 +3837,7 @@ function icsBuild(alarm){
     const d = parseDay(k); if(day.sessions.length) days++;
     day.sessions.forEach((s, i) => {
       const ev = [`UID:chapterbox-${k}-${i + 1}@chapterbox`, `DTSTART:${calStamp(new Date(d.getFullYear(), d.getMonth(), d.getDate(), 0, s.a))}`, `DTEND:${calStamp(new Date(d.getFullYear(), d.getMonth(), d.getDate(), 0, s.b))}`,
-        `SUMMARY:${icsEsc('📚 Study: ' + sessTitle(s))}`, `DESCRIPTION:${icsEsc(s.parts.map(x => '• ' + partLine(x)).join('\n') + (ladderOn() ? '\n\nDaily ladder forecast: future steps assume you reach 80% of the target or finish a chapter with at least 5 minutes studied. Re-export after changes or missed days.' : '') + '\n\nOpen ChapterBox: ' + APP_URL)}`, `URL:${APP_URL}`];
+        `SUMMARY:${icsEsc('📚 Study: ' + sessTitle(s))}`, `DESCRIPTION:${icsEsc(s.parts.map(x => '• ' + partLine(x)).join('\n') + (ladderOn() ? '\n\nFuture days use the pace earned from completed timetable tasks. Re-export after changes or missed days.' : '') + '\n\nOpen ChapterBox: ' + APP_URL)}`, `URL:${APP_URL}`];
       core.push(ev.join('|'));
       L.push('BEGIN:VEVENT', ev[0], `DTSTAMP:${stamp}`, `LAST-MODIFIED:${stamp}`, `SEQUENCE:${seq}`, ...ev.slice(1));
       if(alarm) L.push('BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:Study time', 'TRIGGER:-PT10M', 'END:VALARM');
@@ -3785,6 +3911,7 @@ function calModal(){
   openModal(`<h2>🗓 Auto-schedule &amp; Apple Calendar</h2>
     <p class="muted" style="margin:0">ChapterBox finds the free time around your calendar events, gives every study session a clock time, and puts the sessions in your Apple Calendar.</p>
     ${smartOn() ? `<div class="hint" style="margin-top:8px">✨ <b>Smart timetable is on.</b> It sets your start time, practice block length and breaks between chapters from how you really study${smartBits() ? ' (' + smartBits() + ')' : ''}, so those boxes wait. Every chapter stays in one uninterrupted slot. Your study hours, meals and busy times below still count. <button class="small" id="cSmart">✨ Smart settings</button></div>` : ''}
+    <button type="button" class="small" id="calPace">${ladderOn() ? 'Edit Start slow' : 'Start slow'}</button>
     <div class="pl-way"><b>1 · When can you study?</b>
       <div class="row" style="gap:6px;margin-top:8px">Between <input id="cFrom" type="time" step="300" value="${clockOut(s0.from)}" style="width:118px"> and <input id="cTo" type="time" step="300" value="${clockOut(s0.to)}" style="width:118px"> · best start around <input id="cPref" type="time" step="300" value="${clockOut(s0.pref)}" style="width:118px"${sdis}></div>
       <label class="chk"><input type="checkbox" id="cEarly" ${s0.early ? 'checked' : ''}> Use free time before my preferred start if more study will fit</label>
@@ -3865,6 +3992,7 @@ function calModal(){
     drawSrc(); drawPrev();
   };
   if($('#cSmart')) $('#cSmart').onclick = () => smartModal();
+  $('#calPace').onclick = () => ladderModal();
   $('#cFileBtn').onclick = () => $('#cFile').click();
   $('#cFile').onchange = e => { addFiles(e.target.files); e.target.value = ''; };
   $('#modal').ondragover = e => { if($('#cFile')) e.preventDefault(); };
@@ -4340,7 +4468,7 @@ function smartModal(){
     <p class="muted" style="margin:0">ChapterBox notes when each study block starts and ends while a lecture plays. It learns your usual start time, practice block length and breaks between chapters. Each chapter stays in one uninterrupted timetable slot. ${ladderOn() ? 'Your daily ladder controls growth; weekly growth is paused.' : 'Your daily study time grows a little each week you manage it. A week with few study days holds the amount or eases it back.'} It all stays on this device.</p>
     <div class="pl-way"><label class="chk" style="margin:0;color:var(--text)"><input type="checkbox" id="smOnBox" ${on ? 'checked' : ''}> <b>Smart timetable is on</b></label>
       <div class="hint">Turning it on also turns on 🗓 Auto-schedule. Your study hours, meals and busy times still count.</div></div>
-    ${ladderOn() ? '<div class="pl-way">🌱 Your daily ladder controls study time. <button class="small" id="smLadder">Edit ladder</button></div>' : ''}
+    <div class="pl-way"><b>Start slow</b><p class="hint">Adjust the next study day to the tasks you complete.</p><button id="smLadder" class="small">${ladderOn() ? 'Edit Start slow' : 'Set up Start slow'}</button></div>
     <div class="pl-way" ${ladderOn() ? 'hidden' : ''}><b>How fast should your daily time grow?</b>
       <div style="margin-top:8px"><span class="seg" id="smG">${[[0.05, 'Gentle'], [0.1, 'Normal'], [0.15, 'Fast']].map(([x, n]) => `<button data-g="${x}" class="${Math.abs(g - x) < 0.001 ? 'on' : ''}">${n} +${Math.round(x * 100)}%</button>`).join('')}</span></div>
       <div class="hint" id="smGHint"></div>
@@ -4391,7 +4519,7 @@ function bindHome8(el){
     const o = findOwner(r.dataset.pr); if(!o) return;
     const k = dayKey(), sd = statDay(), ok = ownerKey(o); sd.p = sd.p || {};
     if(o.pracDone === k){ delete o.pracDone; sd.x = Math.max(0, (sd.x || 0) - (sd.p[ok] || 0)); delete sd.p[ok]; }
-    else { o.pracDone = k; sd.p[ok] = pracToday(o); sd.x = (sd.x || 0) + sd.p[ok]; toast('✍️ Practice done. Nice!'); }
+    else { o.pracDone = k; const assigned = ladderOn() && store.settings.ladder.taskDays?.[k]?.tasks.find(t => !t.video && t.owner === ok); sd.p[ok] = assigned ? assigned.seconds : pracToday(o); sd.x = (sd.x || 0) + sd.p[ok]; toast('✍️ Practice done. Nice!'); }
     save(); render();
   });
   if($('#wkBtn')) $('#wkBtn').onclick = () => weekModal(0);
@@ -6118,7 +6246,7 @@ function pgCourses(d){
   return h;
 }
 function pgPlan(d){
-  let h = pgHead('📅 Plan', 'Set study days and a daily target or finish date for each course. The timetable fits whole chapters into your available hours.') + rsCard() + ladderCard();
+  let h = pgHead('📅 Plan', 'Set study days and a daily target or finish date for each course. The timetable fits whole chapters into your available hours.') + ladderCard() + rsCard();
   if(d.plans.length){
     const checklists = energyOwners(d.plans).map(todayCard).join('');
     h += '<div class="sec-h"><h2>Today</h2></div>' + energyCard()
@@ -6131,7 +6259,7 @@ function pgPlan(d){
     + optRow('🗓 Auto-schedule & calendar', 'Tell ChapterBox the hours you are free and bring in your calendar. It gives every session a clock time inside your free time.', '<button class="small" id="calBtn">Set up</button>')
     + optRow('✏️ Change today', "Change today's study hours, start time or busy blocks. You can change any other day too.", '<button class="small" id="chgBtn">Change</button>')
     + optRow('🏖 Day off today', d.offToday ? "Today is a day off for every course. Undo it to bring today's plan back." : 'Skip today for every course. Plans move ahead to the next study day and your streak stays safe.', `<button class="small" id="dayOff">${d.offToday ? '↩ Undo day off' : 'Take a day off'}</button>`);
-  h += optRow('✨ Smart timetable', 'Learns your study times and breaks. The daily ladder controls growth when enabled; otherwise, growth is weekly.', pgBtn('smart', smartOn() ? 'Settings' : 'Turn on', smartOn() ? '' : 'primary'))
+  h += optRow('✨ Smart timetable', 'Learns your study times and breaks. The daily ladder controls growth when enabled; otherwise, growth is weekly.', pgBtn('smart', smartOn() ? 'Settings' : 'Set up', smartOn() ? '' : 'primary'))
     + (d.owners.length > 1 ? optRow('🤖 Plan all my courses', 'Makes one plan for every course and shares your daily time between them, easiest parts first.', pgBtn('autoplan', 'Plan everything')) : '');
   if(smartOn()) h += smartCard();
   return h;
@@ -6170,7 +6298,7 @@ function pgMore(){
 function pgNone(pg){
   if(pg === 'roadmap') return pgRoadmap();
   const t = {courses: ['📚 Courses', 'Everything you added will show up here.'], plan: ['📅 Plan', 'Your plan keeps each chapter whole and schedules it on an eligible study day.'], review: ['🔁 Review', 'Chapters worth another look will show up here.'], progress: ['📊 Progress', 'Your goal, streak and study calendar will show up here.']}[pg] || ['ChapterBox', ''];
-  return pgHead(t[0], t[1]) + emptyNote('<b>Nothing here yet.</b><div class="muted" style="margin-top:4px">Add a YouTube video or playlist first. ChapterBox splits it into chapters, and then this page fills up.</div>', true);
+  return pgHead(t[0], t[1]) + (pg === 'plan' ? ladderCard() : '') + emptyNote('<b>Nothing here yet.</b><div class="muted" style="margin-top:4px">Add a YouTube video or playlist first. ChapterBox splits it into chapters, and then this page fills up.</div>', true);
 }
 
 // ---------- drawing a page and wiring its buttons ----------
@@ -6192,7 +6320,7 @@ function pgAct(a, e){
     case 'add': return addVideoModal();
     case 'addpl': return addPlaylistModal();
     case 'autoplan': return autoPlanModal();
-    case 'smart': return smartOn() ? smartModal() : smartToggle(true);
+    case 'smart': return smartModal();
     case 'queue': return queueModal('all');
     case 'focus': return focusMenu(e);
     case 'goal': return goalModal();

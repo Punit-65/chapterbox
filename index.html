@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta name="chapterbox-build" content="2026-11-25-visual-roadmap">
+<meta name="chapterbox-build" content="2026-11-29-daily-ladder">
 <title>ChapterBox — split long lectures into chapter videos</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%23ff4e45'/><path d='M40 30v40l32-20z' fill='white'/></svg>">
 <style>
@@ -184,6 +184,15 @@ a.bmk{cursor:grab}
 .sm-w{background:var(--panel2);border-radius:8px;padding:6px 2px;text-align:center;font-size:12px;font-weight:700;min-width:0;white-space:nowrap}
 .sm-w small{display:block;font-size:10px;font-weight:600;color:var(--muted)}
 .sm-w.now{box-shadow:0 0 0 2px var(--accent)}
+.ladder{background:linear-gradient(130deg,rgba(103,185,139,.13),rgba(90,130,255,.06)),var(--panel)}
+.ladder-path{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;align-items:end;list-style:none;padding:0;margin:0}
+.ladder-path li{border:1px solid var(--line);border-radius:8px 8px 4px 4px;padding:12px 3px;background:var(--panel2);text-align:center;min-width:0;font-size:14px}
+.ladder-path li:first-child{border-color:var(--accent);background:var(--track)}
+.ladder-path small{display:block;color:var(--muted);font-size:12px;margin-top:5px}
+.ladder-fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:18px 0}
+.ladder-fields label{display:grid;gap:6px;font-size:14px;min-width:0}.ladder-fields input{width:100%;min-width:0}
+.ladder .hint{margin:0}.ladder .row{flex-wrap:wrap}
+@media(max-width:480px){.ladder-fields{grid-template-columns:1fr}.ladder-path{gap:4px}.ladder-path li{font-size:13px}}
 .sm-line{font-size:13px;line-height:1.45}
 .sm-strip{display:grid;grid-template-columns:repeat(24,minmax(0,1fr));gap:2px;align-items:end;height:48px}
 .sm-strip i{display:block;border-radius:3px 3px 1px 1px;background:var(--cat1);opacity:.5;min-height:3px}
@@ -1696,7 +1705,7 @@ function streak(){
 }
 function renderHomeClassic(){
   try{ smartWeek(); }catch(e){}
-  const el = $('#homeView'), today = statDay(), ts = studied(today), goal = (store.settings.goal || 60) * 60, offToday = !!gOffs()[dayKey()];
+  const el = $('#homeView'), today = statDay(), ts = studied(today), goal = dailyGoalMinutes() * 60, offToday = !!gOffs()[dayKey()];
   const recent = o => Math.max(0, ...ownerVideos(o).map(v => v.opened || v.added || 0));
   const owners = [...store.courses.filter(c => courseVideos(c).length), ...store.videos.filter(v => !courseOf(v))].sort((a, b) => recent(b) - recent(a));
   const last = store.videos.find(v => v.id === store.currentId) || owners.length && continueTarget(owners[0]) || null;
@@ -1725,8 +1734,9 @@ function renderHomeClassic(){
     </div>
     <div class="week">${week.map(x => `<div class="d ${dayKey(x.d) === dayKey() ? 'today' : ''}" title="${fmtDur(x.s)} studied"><span>${Math.round(x.s / 60)}m</span><div class="b" style="height:${Math.max(3, Math.round(x.s / top * 72))}px"></div>${DAYS[x.d.getDay()]}</div>`).join('')}</div>
     ${hmHtml()}
+    ${ladderCard()}
     ${smartCard()}
-    ${plans.length ? `<div class="sec-h"><h2>📅 Today's plan</h2><div class="row">${rsMini()}<button class="small" id="wkBtn" title="Every session of the week with exact lengths, clock times and totals">📋 Week timetable</button><button class="small" id="calBtn" title="Plan around your calendar and put the study sessions in it">🗓 Auto-schedule</button><button class="small" id="chgBtn" title="Change today's study hours, start time or busy blocks. Any other day too">✏️ Change day</button><button class="small" id="dayOff" title="${offToday ? "Bring today's plans back" : 'No study today for any subject. Every plan moves ahead to the next study day'}">${offToday ? '↩ Undo day off' : '🏖 Day off today'}</button></div></div>` + energyCard() + schedCard() + energyOwners(plans).map(todayCard).join('') : ''}
+    ${plans.length ? `<div class="sec-h"><h2>📅 Today's plan</h2><div class="row">${rsMini()}<button class="small" id="wkBtn" title="Every session of the week with exact lengths, clock times and totals">📋 Week timetable</button><button class="small" id="calBtn" title="Plan around your calendar and put the study sessions in it">🗓 Auto-schedule</button><button class="small" id="chgBtn" title="Change today's study hours, start time or busy blocks. Any other day too">✏️ Change day</button><button class="small" id="dayOff" title="${offToday ? "Bring today's plans back" : 'No study today for any subject. Every plan moves ahead to the next study day'}">${offToday ? '↩ Undo day off' : '🏖 Day off today'}</button></div></div>` + energyCard() + schedCard() + (ladderOn() ? '<details><summary>Course progress and upcoming work</summary>' + energyOwners(plans).map(todayCard).join('') + '</details>' : energyOwners(plans).map(todayCard).join('')) : ''}
     ${reviewSection()}
     ${weakCard()}
     ${cardsSection()}
@@ -1764,6 +1774,7 @@ function ownerCard(o){
     <div class="row" style="margin-top:8px"><button class="primary small" data-open="${esc(ownerKey(o))}">▶ ${pr.done ? 'Continue' : 'Start'}</button><button class="small" data-plan="${esc(ownerKey(o))}">📅 ${o.plan ? 'Plan' : 'Make a plan'}</button></div></div></div>`;
 }
 function goalModal(){
+  if(ladderOn()) return ladderModal();
   openModal(`<h2>🎯 Daily goal</h2><p class="muted">How many minutes do you want to study every day?</p>
     <input id="goalIn" type="number" min="5" max="600" value="${store.settings.goal || 60}" style="width:140px"> <span class="muted">minutes</span>
     <div class="actions"><button onclick="closeModal()">Cancel</button><button class="primary" id="goalSave">Save</button></div>`);
@@ -1806,6 +1817,7 @@ function pruneOffs(){
 }
 // "start slowly": begin with s minutes a day and add d minutes every e days, counted from the day the plan started
 function slowOf(p){
+  if(ladderOn()) return null; // One shared ladder replaces overlapping per-course ramps.
   if(p.slow && p.slow.s) return p.slow;
   if(p.ramp){ const m = Math.max(5, +p.minutes || 60); return {s: Math.max(5, Math.round(m / 10) * 5), d: Math.max(5, Math.round(m / 20) * 5), e: 7}; }   // plans from the old "start light" switch
   return null;
@@ -2373,7 +2385,15 @@ function coachTips(){
   const tips = [], k = dayKey(), today = statDay(), offAll = !!gOffs()[k];
   const active = planOwners().filter(o => { const pr = ownerProgress(o); return pr.done < pr.total; });
   // 1. today's mission: everything planned for today, all subjects together; warm up with the easiest
-  if(active.length && !offAll){
+  if(ladderOn() && active.length && !offAll){
+    const sessions = todaySched().sessions, first = sessions.flatMap(s => s.parts).find(x => !x.p.practice);
+    if(sessions.length) tips.push({icon: '🌱', html: `Today's ladder plan: <b>${fmtDur(sessions.reduce((sum, s) => sum + (s.b - s.a) * 60, 0))}</b> across ${sessions.length} session${sessions.length > 1 ? 's' : ''}. The rest can wait.`,
+      btns: first ? [['▶ Start', () => withEnergy(() => {
+        const x = todaySched().sessions.flatMap(s => s.parts).find(x => !x.p.practice);
+        if(x) goSlice(x.p.v, x.p.c.idx, x.at, x.p.atomic ? null : x.at + x.vs, true);
+      })]] : []});
+    else if(studied(today) >= ladderCap(k) * 60) tips.push({icon: '🌱', html: 'You reached your ladder target. You can finish here for today.'});
+  }else if(active.length && !offAll){
     const its = [];
     for(const o of active) if(!offKind(o, k)) for(const x of todayPlan(o)) if(!x.done) its.push(x);
     if(its.length){
@@ -2402,6 +2422,7 @@ function coachTips(){
       }
       continue;
     }
+    if(ladderOn()) continue; // A gentle ladder must not push catch-up increases.
     if(!p.target){ p.target = end; save(); continue; }
     const diff = Math.round((parseDay(end) - parseDay(p.target)) / 864e5);
     if(diff >= 1){
@@ -2830,7 +2851,7 @@ function weekModal(w){
   openModal(`<h2>📋 Week timetable</h2>
     <div class="row" style="justify-content:space-between;margin-top:6px"><b id="wkRange">${fmtDay(days[0].d)} – ${fmtDay(days[6].d)}</b><div class="row"><button class="small" id="wkPrev" ${w ? '' : 'disabled'}>◀ Earlier</button><button class="small" id="wkNext" ${w < 7 ? '' : 'disabled'}>Later ▶</button><button class="small" id="wkCsv">⬇️ CSV</button><button class="small" id="wkPrint">🖨 Print</button></div></div>
     ${late.length ? `<div class="sm-warn">These courses have video time that does not fit before their finish dates. ${late.map(o => esc(o.title) + ' · ' + fmtDay(parseDay(o.plan.date))).join(', ')}</div>` : ''}
-    <div id="wkBody" class="wk-wrap">${planOwners().length ? `<div class="wk-d">${table(3)}</div><div class="wk-m">${table(2)}</div>
+    <div id="wkBody" class="wk-wrap">${ladderOn() ? '<p class="hint">🌱 Future ladder steps assume you earn each step by studying 80% of the target or finishing a chapter with at least 5 minutes studied. Missed days keep the same level, and the timetable adjusts when you return.</p>' : ''}${planOwners().length ? `<div class="wk-d">${table(3)}</div><div class="wk-m">${table(2)}</div>
       ${sum ? `<table class="plan-table wk-sum"><tr><th>Subject</th><th>Video</th><th>Study time</th><th>Share</th></tr>${sum}<tr class="wk"><td>Total</td><td class="t">${fmt(wv)}</td><td class="t">${fmt(ws)}</td><td class="t">100%</td></tr></table>` : ''}` : '<p class="muted">Make a 📅 plan first. Then your week shows up here.</p>'}</div>
     <div class="hint">Each chapter is one uninterrupted session. Study time includes your pace for pausing and notes, plus any practice that fits. Availability, breaks, and the daily limit follow 🗓 Auto-schedule.</div>
     <div class="actions"><button id="wkCal">🗓 Auto-schedule</button><button class="primary" onclick="closeModal()">Done</button></div>`, true);
@@ -2875,7 +2896,7 @@ function calBase(){
   if(c.pref == null){ const hrs = store.hours || [], best = hrs.some(x => x > 900) ? hrs.indexOf(Math.max(...hrs)) : 17; c.pref = Math.max(c.from, Math.min(best * 60, (c.to < c.from ? c.to + 1440 : c.to) - 60)); }   // until you pick one: the hour you study most
   return c;
 }
-function calSet(){ const c = calBase(); return smartOn() ? smartCal(c) : c; }
+function calSet(){ const c = calBase(); if(ladderOn()) c.on = true; return smartOn() ? smartCal(c) : c; }
 
 // ================= ✨ smart timetable: it learns how you really study, then plans around it =================
 // every sitting is logged as [start ms, end ms, seconds played]. It goes on while you are back within 5 minutes
@@ -2943,6 +2964,119 @@ function rhythm(){
   rhMemo = {k: k0, v}; return v;
 }
 function smartOn(){ return !!(store.settings.smart && store.settings.smart.on); }
+// A single daily ladder is shared by every course. Only completed past days can
+// raise today's target; merely opening the app or being away never adds steps.
+function ladderOn(){ return store.settings.ladder?.on === true; }
+function ladderConfig(){
+  const l = store.settings.ladder || {}, num = (v, fallback, min, max) => Number.isFinite(+v) && +v > 0 ? Math.max(min, Math.min(max, Math.round(+v))) : fallback;
+  const max = num(l.max, 60, 5, 600);
+  return {...l, start: num(l.start, Math.min(20, max), 5, max), step: num(l.step, 5, 1, 30), max, from: /^\d{4}-\d{2}-\d{2}$/.test(l.from || '') ? l.from : dayKey(), pauses: Array.isArray(l.pauses) ? l.pauses : []};
+}
+function ladderHeld(k, l = ladderConfig()){ return l.pauses.some(p => p.from <= k && (!p.to || p.to >= k)); }
+function ladderLevel(k = dayKey()){
+  const l = ladderConfig(); let cap = l.start, steps = 0;
+  for(const date of Object.keys(store.stats).sort()){
+    if(date < l.from || date >= k || ladderHeld(date, l)) continue;
+    // Completing a whole chapter also earns a step. Otherwise a 30-minute
+    // chapter can leave someone stuck forever at a 40-minute target.
+    const day = store.stats[date], time = studied(day);
+    const earned = time >= cap * 60 * 0.8 || (day?.c > 0 && time >= 300);
+    if(earned && cap < l.max){ cap = Math.min(l.max, cap + l.step); steps++; }
+  }
+  return {cap, steps};
+}
+function ladderStudyDay(k){
+  if(gOffs()[k]) return false;
+  return planOwners().some(o => {
+    const p = o.plan, days = p.days?.length ? p.days : [0, 1, 2, 3, 4, 5, 6];
+    return days.includes(parseDay(k).getDay()) && !offKind(o, k) && ownerProgress(o).done < ownerProgress(o).total;
+  });
+}
+function ladderCap(k, projected = false){
+  if(!ladderOn()) return 0;
+  const l = ladderConfig(), today = dayKey();
+  let cap = ladderLevel(k < today ? k : today).cap;
+  if(projected && k > today && !l.pauses.some(p => !p.to && p.from <= today)){
+    for(let i = 0; i < Math.min(1500, dayDiff(today, k)) && cap < l.max; i++){
+      const date = plusDays(i);
+      if(!ladderStudyDay(date) || ladderHeld(date, l)) continue;
+      const st = calSet(), ov = dayOv(date), manual = ov?.max != null ? ov.max : st.max;
+      const free = freeSlots(date, Math.max(st.early ? 0 : preferredStart(date, st), date === today ? nowMin() + 1 : 0)).reduce((sum, [a, b]) => sum + b - a, 0);
+      const possible = Math.min(manual > 0 ? manual : Infinity, smartOn() ? smartCeil() : Infinity, free + (date === today ? studied(store.stats[date]) / 60 : 0));
+      if(possible >= cap * 0.8) cap = Math.min(l.max, cap + l.step);
+    }
+  }
+  return cap;
+}
+function dailyGoalMinutes(k = dayKey()){
+  return ladderOn() && k >= ladderConfig().from ? ladderCap(k) : (store.settings.goal || 60);
+}
+function ladderHold(hold){
+  if(!ladderOn()) return;
+  const l = ladderConfig(), k = dayKey();
+  if(hold === ladderHeld(k, l)) return;
+  if(hold) l.pauses.push({from: k});
+  else l.pauses = l.pauses.flatMap(p => !p.to ? (p.from < k ? [{...p, to: plusDays(-1)}] : []) : [p]);
+  store.settings.ladder = l; save(); calBump();
+}
+function ladderNextChapter(){
+  const next = planOwners().flatMap(o => {
+    const x = orderItems(o, remainingItems(o), o.plan.order || 'course')[0];
+    return x && !x.est && x.atomic ? [{minutes: Math.ceil(x.len * paceOf(o.plan) / 60), title: x.c.title}] : [];
+  });
+  return next.sort((a, b) => a.minutes - b.minutes)[0] || null;
+}
+function ladderCard(){
+  if(!ladderOn()) return `<section class="sm ladder"><div class="sm-h"><b>🌱 Daily ladder</b><span class="muted">A gentler way to begin</span><button class="small primary" data-ladder="settings">Start small</button></div><p class="hint">Start with a little study time and add one small step after each day you meet your target. Missed days keep the same level.</p></section>`;
+  const l = ladderConfig(), k = dayKey(), {cap, steps} = ladderLevel(), held = ladderHeld(k), done = studied(store.stats[k]), next = ladderNextChapter();
+  const path = Array.from({length: 5}, (_, i) => {
+    const value = Math.min(l.max, cap + (held ? 0 : i * l.step));
+    return `<li style="padding-top:${12 + (held ? 0 : Math.min(i, Math.ceil((l.max - cap) / l.step)) * 8)}px"${i ? '' : ' aria-current="step"'}><b>${value} min</b><small>${i ? '+' + i + ' step' + (i > 1 ? 's' : '') : 'Today'}</small></li>`;
+  }).join('');
+  const limit = studyLimit(k, calSet()) / 60;
+  const note = next && next.minutes > limit ? `<p class="hint">Your shortest next whole chapter needs ${next.minutes} min including your study pace. It won't be split or squeezed into today's limit. <button class="small" data-ladder="settings">Adjust starting time</button></p>` : '';
+  return `<section class="sm ladder" aria-label="Daily study ladder"><div class="sm-h"><b>🌱 Daily ladder · Level ${steps + 1}</b><span class="muted">${held ? 'Growth paused' : cap >= l.max ? 'Your comfortable ceiling' : 'One small step at a time'}</span><button class="small" data-ladder="settings">Settings</button></div>
+    <div class="sm-load"><span class="big">${cap} min</span><span class="muted">today across all courses · ceiling ${l.max} min</span></div>
+    <div><div class="bar ${done >= cap * 60 ? 'green' : ''}"><i style="width:${Math.min(100, done / (cap * 60) * 100)}%"></i></div><div class="hint">${Math.floor(done / 60)} min studied${done >= cap * 60 ? ' · Target reached. You can finish here for today.' : ` · ${Math.max(0, Math.ceil(cap - done / 60))} min to your target`}</div></div>
+    <ol class="ladder-path" aria-label="Possible next study levels">${path}</ol>
+    <p class="hint">${held ? 'Stay here as long as you need. Resume when this level feels comfortable.' : `Add ${l.step} min the next day after reaching 80% of your target or finishing a chapter with at least 5 min studied. Missed days hold your level; there is no catch-up jump.`} Upcoming timetable steps assume you earn each step. Activities, breaks and smaller limits still come first.</p>
+    ${limit < cap ? `<p class="hint">Your other daily limit allows ${Math.floor(limit)} min today. The ladder will wait if this is too little to move up.</p>` : ''}${note}
+    <div class="row"><button class="small" data-ladder="hold">${held ? 'Resume small steps' : 'Stay at this level'}</button><button class="small" data-ladder="reset">Start light again</button></div></section>`;
+}
+function bindLadder(el){
+  el.querySelectorAll('[data-ladder]').forEach(b => b.onclick = () => {
+    if(b.dataset.ladder === 'hold'){ ladderHold(!ladderHeld(dayKey())); render(); }
+    else ladderModal(b.dataset.ladder === 'reset');
+  });
+}
+function ladderModal(restart = false){
+  const active = ladderOn(), l = ladderConfig(), next = ladderNextChapter();
+  const ceiling = Math.min(600, calBase().max > 0 ? calBase().max : 600, smartOn() ? smartCeil() : 600);
+  const suggested = Math.min(ceiling, Math.max(20, next?.minutes || 20));
+  const start = active && !restart ? ladderLevel().cap : Math.min(suggested, 600);
+  const max = active ? Math.max(start, l.max) : Math.min(ceiling, Math.max(start, store.settings.goal || 60));
+  openModal(`<h2>🌱 ${restart ? 'Start light again' : 'Daily study ladder'}</h2><p class="muted">Build a habit at a pace that feels manageable. This is one shared daily target for all your courses, including time for notes and practice.</p>
+    <form id="ladderForm"><div class="ladder-fields"><label>Start today (minutes)<input id="ladderStart" type="number" min="5" max="600" step="1" required value="${start}"></label><label>Add per step (minutes)<input id="ladderStep" type="number" min="1" max="30" step="1" required value="${l.step}"></label><label>Daily ceiling (minutes)<input id="ladderMax" type="number" min="5" max="600" step="1" required value="${max}"></label></div>
+    <p class="hint">A step unlocks the next day after you study at least 80% of that day's target, or finish a chapter with at least 5 minutes studied. That way, whole chapters won't leave you stuck between levels. Missed days don't increase it. “Stay at this level” pauses growth until you resume.</p>
+    ${next ? `<p class="hint">The shortest next chapter in your plans needs <b>${next.minutes} min</b> with your study pace: ${esc(next.title)}. Choose a starting time that fits a whole chapter. A longer chapter will wait if it can't fit.</p>` : '<p class="hint">Chapters stay whole. Add a course plan to create timetable sessions.</p>'}
+    <p class="hint">Your study hours, activities and daily limits still apply. This replaces weekly and per-course growth while enabled. ${active ? 'Changing these numbers begins a fresh ladder today; your course progress is kept.' : 'Auto-schedule turns on with the ladder.'}</p>
+    <p id="ladderError" role="alert" hidden></p><div class="actions">${active ? '<button type="button" id="ladderOff">Turn off ladder</button>' : ''}<button type="button" onclick="closeModal()">Cancel</button><button class="primary" type="submit">${active ? 'Save ladder' : 'Start my ladder'}</button></div></form>`, true);
+  $('#ladderForm').onsubmit = e => {
+    e.preventDefault();
+    const start = +$('#ladderStart').value, step = +$('#ladderStep').value, max = +$('#ladderMax').value, error = $('#ladderError');
+    if(![start, step, max].every(Number.isInteger) || start < 5 || max > 600 || max < start || step < 1 || step > 30){ error.textContent = 'Use whole minutes: start at 5 or more, add 1–30, and set a ceiling at least as high as the start (up to 600).'; error.hidden = false; return; }
+    smartApply(() => {
+      store.settings.ladder = {on: true, start, step, max, from: dayKey(), pauses: []};
+      store.settings.cal = {...store.settings.cal, on: true};
+      for(const o of planOwners()) o.planToday = null;
+    }, true);
+    closeModal(); render(); toast(`🌱 Starting at ${start} min. One small step at a time.`);
+  };
+  if($('#ladderOff')) $('#ladderOff').onclick = () => {
+    smartApply(() => { store.settings.ladder.on = false; }, true);
+    closeModal(); render(); toast('Daily ladder is off. Your normal plan limits apply.');
+  };
+}
 function smartCeil(){ const sm = store.settings.smart || {}; return Math.max(30, Math.round(+sm.max || Math.max(store.settings.goal || 60, 240))); }
 function smartStep(t, g){ return Math.max(5, r5(t * (g || 0.1))); }
 // minutes of study the ramp allows on a day: this week's amount, plus a step for every week after it. 0 means no ramp
@@ -2974,6 +3108,7 @@ function smartApply(change, fresh){
 }
 // once a week: how the last 7 days went decides the next amount. A full week raises it, a thin one holds or eases it back
 function smartWeek(){
+  if(ladderOn()) return;
   const sm = store.settings.smart; if(!sm || !sm.on) return;
   const k0 = dayKey();
   if(!sm.wk){ smartApply(() => smartInit(), true); return; }
@@ -3008,7 +3143,7 @@ function smartToggle(on){
     if(on){ store.settings.cal = Object.assign({}, store.settings.cal, {on: true}); if(!sm.wk) smartInit(); }
   }, on);
   const sm = store.settings.smart;
-  toast(on ? `✨ Smart timetable is on. Starting at ${fmtDur(sm.wk.t * 60)} a day` : '✨ Smart timetable is off. Auto-schedule keeps your own times');
+  toast(on ? `✨ Smart timetable is on. ${ladderOn() ? 'Your daily ladder still sets the workload.' : 'Starting at ' + fmtDur(sm.wk.t * 60) + ' a day'}` : '✨ Smart timetable is off. Auto-schedule keeps your own times');
   render();
 }
 function calPut(patch){ store.settings.cal = Object.assign({}, store.settings.cal, patch); save(); calBump(); }
@@ -3196,8 +3331,9 @@ function studyLimit(k, st){
   const override = dayOv(k);
   const custom = override && override.max != null;
   const manual = custom ? override.max : st.max;
-  const smart = custom && smartOn() ? smartCeil() : smartCap(k);
-  return Math.min(manual > 0 ? manual * 60 : Infinity, smart > 0 ? smart * 60 : Infinity);
+  const smart = ladderOn() ? (smartOn() ? smartCeil() : 0) : custom && smartOn() ? smartCeil() : smartCap(k);
+  const ladder = ladderCap(k, true);
+  return Math.min(manual > 0 ? manual * 60 : Infinity, smart > 0 ? smart * 60 : Infinity, ladder > 0 ? ladder * 60 : Infinity);
 }
 function preferredStart(k, st){
   const {from, to} = dayHrs(k), override = dayOv(k);
@@ -3218,7 +3354,7 @@ function calFreeSecs(k){
 }
 // how much of a day one plan may use: the day's free time is shared by all plans that want that day
 function calLimiter(o, p, g){
-  const st = calSet(); if(!st.on || !(st.limit || st.max > 0 || smartOn() || Object.keys(store.settings.dayEdit || {}).length)) return null;
+  const st = calSet(); if(!st.on || !(st.limit || st.max > 0 || smartOn() || ladderOn() || Object.keys(store.settings.dayEdit || {}).length)) return null;
   const k0 = dayKey(), rest = [];
   for(const x of planOwners()){
     if(x === o) continue;
@@ -3350,6 +3486,13 @@ function planSessions(n){
 function scheduleNote(day){
   if(!day) return '';
   const notes = [];
+  if(ladderOn()){
+    if(day.left > 0) notes.push('The remaining whole chapters wait for a later study day. There is no extra catch-up load.');
+    const long = day.leftPieces?.find(x => x.atomic && x.len > ladderConfig().max * 60);
+    if(long) notes.push(`“${long.c.title}” needs ${Math.ceil(long.len / 60)} uninterrupted minutes, more than your ladder ceiling. Adjust the ladder settings when you're ready.`);
+    if(day.practiceLeft > 0) notes.push('Extra practice can wait too.');
+    return notes.join(' ');
+  }
   if(day.left > 0){
     const chapter = day.leftPieces.find(x => x.atomic);
     notes.push(`${fmtDur(Math.ceil(day.left / 60) * 60)} of video study still to schedule.`);
@@ -3433,6 +3576,7 @@ function activitiesModal(k, {start, done, back, checkin = false} = {}){
       <button type="button" class="small" id="activityAdd">＋ Add activity</button>
       ${hours.to < hours.from ? `<p class="hint">Times before ${fmtClock(hours.to)} count as the next morning of this study day.</p>` : ''}
       ${energy ? `<label class="activity-energy">Energy today <select id="activityEnergy"><option value="med">Normal</option><option value="low">Low</option><option value="high">High</option></select></label>` : ''}
+      ${today && ladderOn() ? `<div class="pl-way"><b>🌱 Today's ladder: ${ladderCap(k)} min across all courses</b><label class="activity-energy">How should the pace feel? <select id="activityLadder"><option value="grow" ${ladderHeld(k) ? '' : 'selected'}>Build up in small steps</option><option value="hold" ${ladderHeld(k) ? 'selected' : ''}>Stay at this level until I resume</option></select></label><p class="hint">Earn the next step by reaching 80% of your target, or finishing a chapter with at least 5 minutes studied. Busy or missed days never create extra catch-up work.</p></div>` : ''}
       <p id="activityError" role="alert" hidden></p>
       <div class="actions"><button type="button" id="activityCancel">Cancel</button><button class="primary" id="activitySave" type="submit"></button></div>
     </form>`, true);
@@ -3475,6 +3619,8 @@ function activitiesModal(k, {start, done, back, checkin = false} = {}){
       blocks.push(block);
     }
     const level = $('#activityEnergy')?.value;
+    const growth = $('#activityLadder')?.value;
+    if(growth) ladderHold(growth === 'hold');
     saveDailyActivities(k, blocks.sort((a, b) => a.a - b.a));
     closeModal();
     if(level) energyApply(level);
@@ -3497,7 +3643,7 @@ function dayModal(k, back){
       <div class="row" style="gap:6px;margin-top:10px"><b style="font-size:13px">Busy this day:</b><input id="dT" placeholder="Dentist" style="width:120px"><input id="dA" type="time" step="300" value="17:00" style="width:118px"><span class="muted">to</span><input id="dB" type="time" step="300" value="18:00" style="width:118px"><button class="small" id="dAdd">+ Add</button></div>
       <div id="dyBusy" class="offchips" style="margin-top:6px"></div>
     </div>
-    <div class="hint">A custom limit can give this date more study time, up to the Smart timetable ceiling. A chapter still needs one uninterrupted slot.</div>
+    <div class="hint">${ladderOn() ? 'The daily ladder remains the upper limit, even with a larger custom limit.' : 'A custom limit can give this date more study time, up to the Smart timetable ceiling.'} A chapter still needs one uninterrupted slot.</div>
     <div class="actions"><button id="dyReset">↩ Back to normal</button><button class="primary" id="dyDone">Done</button></div>`, true);
   const draw = () => {
     const o = dayOv(k) || {};
@@ -3565,7 +3711,7 @@ function icsBuild(alarm){
     const d = parseDay(k); if(day.sessions.length) days++;
     day.sessions.forEach((s, i) => {
       const ev = [`UID:chapterbox-${k}-${i + 1}@chapterbox`, `DTSTART:${calStamp(new Date(d.getFullYear(), d.getMonth(), d.getDate(), 0, s.a))}`, `DTEND:${calStamp(new Date(d.getFullYear(), d.getMonth(), d.getDate(), 0, s.b))}`,
-        `SUMMARY:${icsEsc('📚 Study: ' + sessTitle(s))}`, `DESCRIPTION:${icsEsc(s.parts.map(x => '• ' + partLine(x)).join('\n') + '\n\nOpen ChapterBox: ' + APP_URL)}`, `URL:${APP_URL}`];
+        `SUMMARY:${icsEsc('📚 Study: ' + sessTitle(s))}`, `DESCRIPTION:${icsEsc(s.parts.map(x => '• ' + partLine(x)).join('\n') + (ladderOn() ? '\n\nDaily ladder forecast: future steps assume you reach 80% of the target or finish a chapter with at least 5 minutes studied. Re-export after changes or missed days.' : '') + '\n\nOpen ChapterBox: ' + APP_URL)}`, `URL:${APP_URL}`];
       core.push(ev.join('|'));
       L.push('BEGIN:VEVENT', ev[0], `DTSTAMP:${stamp}`, `LAST-MODIFIED:${stamp}`, `SEQUENCE:${seq}`, ...ev.slice(1));
       if(alarm) L.push('BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:Study time', 'TRIGGER:-PT10M', 'END:VALARM');
@@ -4096,7 +4242,7 @@ function hmInner(){
   const head = `<div class="sec-h"><h2>📆 Study calendar</h2><div class="row">${open ? `<button class="small" id="hmPrev" title="Month before"${canBack ? '' : ' disabled'}>◀</button><b class="hm-mon">${mLong} ${y}</b><button class="small" id="hmNext" title="Month after"${cur ? ' disabled' : ''}>▶</button>${cur ? '' : '<button class="small" id="hmToday">This month</button>'}` : `<span class="muted" style="font-size:13px">${mLong}: ${hmFmt(total)} studied</span>`}<button class="small" id="hmTog" title="${open ? 'Hide the calendar' : 'Show the calendar'}">${open ? '▾ Hide' : '▸ Show'}</button></div></div>`;
   if(!open) return head;
   const cells = '<i class="hm-pad"></i>'.repeat(lead) + rows.map(r => {
-    const lv = hmLevel(r.s), tip = hmLong(r.k, {weekday: 'long', day: 'numeric', month: 'long'}) + (r.fut ? '' : ': ' + (lv ? hmFmt(r.s) + ' studied' : r.off ? 'day off' : 'nothing studied') + (lv && r.s >= goal ? ', goal reached' : ''));
+    const goal = dailyGoalMinutes(r.k) * 60, lv = hmLevel(r.s), tip = hmLong(r.k, {weekday: 'long', day: 'numeric', month: 'long'}) + (r.fut ? '' : ': ' + (lv ? hmFmt(r.s) + ' studied' : r.off ? 'day off' : 'nothing studied') + (lv && r.s >= goal ? ', goal reached' : ''));
     return `<button class="hm-d lv${lv}${r.k === now ? ' today' : ''}${r.fut ? ' fut' : ''}" data-hmd="${r.k}" title="${esc(tip)}" aria-label="${esc(tip)}"${r.fut ? ' disabled' : ''}><span class="hm-n">${r.d}</span><span class="hm-h">${lv ? hmFmt(r.s) : r.off ? '🏖' : ''}</span>${lv && r.s >= goal ? '<span class="hm-k">✓</span>' : ''}</button>`;
   }).join('');
   const chips = `<div class="hm-sum"><div class="hm-chip"><div class="big">${hmFmt(total)}</div><div class="muted">studied in ${mLong}</div></div><div class="hm-chip"><div class="big">${hmFmt(total / past)}</div><div class="muted">average a day</div></div><div class="hm-chip"><div class="big">${days.length}<small> of ${past} days</small></div><div class="muted">days you studied</div></div><div class="hm-chip"><div class="big">${best ? hmFmt(best.s) : '–'}</div><div class="muted">${best ? `best day, ${best.d} ${mShort}` : 'best day'}</div></div></div>`;
@@ -4125,7 +4271,7 @@ function hmOrder(){   // subjects in the order they were added, so each keeps it
   return [...store.courses.filter(c => courseVideos(c).length), ...store.videos.filter(v => !courseOf(v))].map(o => [ownerKey(o), first(o)]).sort((a, b) => a[1] - b[1] || (a[0] < b[0] ? -1 : 1)).map(x => x[0]);
 }
 function dayStatModal(k){
-  const sd = store.stats[k] || {}, tot = studied(sd), goal = (store.settings.goal || 60) * 60, now = dayKey(), off = !!gOffs()[k], d = parseDay(k), x = sd.x || 0;
+  const sd = store.stats[k] || {}, tot = studied(sd), goal = dailyGoalMinutes(k) * 60, now = dayKey(), off = !!gOffs()[k], d = parseDay(k), x = sd.x || 0;
   const rows = hmSubjects(k), order = hmOrder(), top = Math.max(tot, 1);
   const step = n => dayKey(new Date(d.getFullYear(), d.getMonth(), d.getDate() + n));
   const col = r => { const i = order.indexOf(r.key); return i < 0 ? 'var(--muted)' : `var(--cat${i % 8 + 1})`; };
@@ -4142,6 +4288,7 @@ function dayStatModal(k){
 function smartCard(){ try{ return smartCard_(); }catch(e){ return ''; } }
 function smartCard_(){
   const sm = store.settings.smart, r = rhythm();
+  if(ladderOn()) return smartOn() ? `<div class="sm"><div class="sm-h"><b>✨ Smart timetable</b><span class="muted">Learning your study times</span><button class="small" id="smSet">Settings</button></div><p class="hint">Your daily ladder sets the workload. Smart timetable still learns your start time and breaks.${smartBits() ? ' ' + esc(smartBits()) + '.' : ''}</p></div>` : '';
   if(!(sm && sm.on)){
     if(store.settings.smartHintOff) return '';
     const hint = r.base != null ? `So far I see about ${fmtDur(r.base * 60)} on your study days${r.start != null ? `, usually starting around ${fmtClock(r.start)}` : ''}.` : 'Study a few days and I will learn your pattern.';
@@ -4190,10 +4337,11 @@ function smartModal(){
   const sm = store.settings.smart || {}, on = !!sm.on, ceil = smartCeil(), r = rhythm(), g = sm.g || 0.1;
   const start = sm.wk ? sm.wk.t : r.base != null ? r5(r.base) : store.settings.goal || 60, nb = (store.blk || []).length;
   openModal(`<h2>✨ Smart timetable</h2>
-    <p class="muted" style="margin:0">ChapterBox notes when each study block starts and ends while a lecture plays. It learns your usual start time, practice block length and breaks between chapters. Each chapter stays in one uninterrupted timetable slot, and your daily study time grows a little each week you manage it. A week with few study days holds the amount or eases it back. It all stays on this device.</p>
+    <p class="muted" style="margin:0">ChapterBox notes when each study block starts and ends while a lecture plays. It learns your usual start time, practice block length and breaks between chapters. Each chapter stays in one uninterrupted timetable slot. ${ladderOn() ? 'Your daily ladder controls growth; weekly growth is paused.' : 'Your daily study time grows a little each week you manage it. A week with few study days holds the amount or eases it back.'} It all stays on this device.</p>
     <div class="pl-way"><label class="chk" style="margin:0;color:var(--text)"><input type="checkbox" id="smOnBox" ${on ? 'checked' : ''}> <b>Smart timetable is on</b></label>
       <div class="hint">Turning it on also turns on 🗓 Auto-schedule. Your study hours, meals and busy times still count.</div></div>
-    <div class="pl-way"><b>How fast should your daily time grow?</b>
+    ${ladderOn() ? '<div class="pl-way">🌱 Your daily ladder controls study time. <button class="small" id="smLadder">Edit ladder</button></div>' : ''}
+    <div class="pl-way" ${ladderOn() ? 'hidden' : ''}><b>How fast should your daily time grow?</b>
       <div style="margin-top:8px"><span class="seg" id="smG">${[[0.05, 'Gentle'], [0.1, 'Normal'], [0.15, 'Fast']].map(([x, n]) => `<button data-g="${x}" class="${Math.abs(g - x) < 0.001 ? 'on' : ''}">${n} +${Math.round(x * 100)}%</button>`).join('')}</span></div>
       <div class="hint" id="smGHint"></div>
       <div class="row" style="gap:6px;margin-top:10px">Never more than <input id="smMax" type="number" min="0.5" max="16" step="0.5" value="${+(ceil / 60).toFixed(2)}" style="width:84px"> hours a day</div>
@@ -4203,6 +4351,7 @@ function smartModal(){
     <div class="actions"><button class="primary" id="smDone">Done</button></div>`, true);
   const hint = () => { const s = store.settings.smart || {}, t = s.wk ? s.wk.t : start; $('#smGHint').textContent = `About +${smartStep(t, s.g || 0.1)} min a day each week you manage it, up to ${fmtDur(smartCeil() * 60)}.`; };
   hint();
+  if($('#smLadder')) $('#smLadder').onclick = () => ladderModal();
   $('#smOnBox').onchange = e => { smartToggle(e.target.checked); smartModal(); };
   $('#smG').querySelectorAll('button').forEach(b => b.onclick = () => {
     const x = +b.dataset.g;
@@ -4227,6 +4376,7 @@ function smartModal(){
   $('#smDone').onclick = () => closeModal();
 }
 function bindHome8(el){
+  bindLadder(el);
   bindRoadmap(el);
   el.querySelectorAll('[data-activities]').forEach(button => button.onclick = () => activitiesModal(dayKey()));
   el.querySelectorAll('[data-ss]').forEach(row => row.onclick = () => withEnergy(() => {
@@ -5893,7 +6043,7 @@ function bindRoadmap(el){
 }
 
 function homeData(){
-  const today = statDay(), ts = studied(today), goal = (store.settings.goal || 60) * 60, offToday = !!gOffs()[dayKey()];
+  const today = statDay(), ts = studied(today), goal = dailyGoalMinutes() * 60, offToday = !!gOffs()[dayKey()];
   const recent = o => Math.max(0, ...ownerVideos(o).map(v => v.opened || v.added || 0));
   const owners = [...store.courses.filter(c => courseVideos(c).length), ...store.videos.filter(v => !courseOf(v))].sort((a, b) => recent(b) - recent(a));
   const last = store.videos.find(v => v.id === store.currentId) || owners.length && continueTarget(owners[0]) || null;
@@ -5954,6 +6104,7 @@ function pgHome(d){
   return layoutNote() + `<div class="hello"><div><h1>${['Good morning', 'Good afternoon', 'Good evening'][hr < 12 ? 0 : hr < 17 ? 1 : 2]}! 👋</h1><p class="muted">${status}</p></div><div class="row">${activitiesButton()}<button class="primary" id="fiveBtn" title="Starts the easiest next part. You can stop after 5 minutes">⏱ Just 5 minutes</button></div></div>
     <p class="hint5 muted">Short on time or motivation? <b>Just 5 minutes</b> opens the easiest next part. You can stop after 5.</p>
     ${roadmapHomeCard()}
+    ${ladderCard()}
     ${contCard(d)}
     ${d.plans.length ? `<div class="sec-h"><h2>📅 Today's plan</h2><div class="row">${rsMini()}<button class="small" data-pg="go:plan">See the whole plan</button></div></div>${d.offToday ? '' : calSet().on ? schedCard() || '<p class="muted">No sessions to schedule today.</p>' : energyOwners(d.plans).slice(0, 3).map(todayLite).join('')}` : ''}
     ${coachLite(2)}
@@ -5967,11 +6118,11 @@ function pgCourses(d){
   return h;
 }
 function pgPlan(d){
-  let h = pgHead('📅 Plan', 'Set study days and a daily target or finish date for each course. The timetable fits whole chapters into your available hours.') + rsCard();
+  let h = pgHead('📅 Plan', 'Set study days and a daily target or finish date for each course. The timetable fits whole chapters into your available hours.') + rsCard() + ladderCard();
   if(d.plans.length){
     const checklists = energyOwners(d.plans).map(todayCard).join('');
     h += '<div class="sec-h"><h2>Today</h2></div>' + energyCard()
-      + (calSet().on ? schedCard() + '<details><summary>Course checklists and practice</summary>' + checklists + '</details>' : checklists);
+      + (calSet().on ? schedCard() + '<details><summary>Course progress and upcoming work</summary>' + checklists + '</details>' : checklists);
   }
   else h += `<div class="empty-note"><b>You don't have a plan yet.</b><div class="muted" style="margin-top:4px">Pick a course and tell ChapterBox how many minutes a day you can study, or the date you want to finish. You get a day-by-day schedule with exact times.</div><div class="row">${d.owners.slice(0, 4).map(o => `<button class="primary small" data-plan="${esc(ownerKey(o))}">📅 Make a plan for ${esc(shortText(o.title, 26))}</button>`).join('')}${d.owners.length > 1 ? '<button class="small" data-pg="autoplan">🤖 Plan all my courses</button>' : ''}</div></div>`;
   if(d.plans.length) h += coachLite(5, true);
@@ -5980,7 +6131,7 @@ function pgPlan(d){
     + optRow('🗓 Auto-schedule & calendar', 'Tell ChapterBox the hours you are free and bring in your calendar. It gives every session a clock time inside your free time.', '<button class="small" id="calBtn">Set up</button>')
     + optRow('✏️ Change today', "Change today's study hours, start time or busy blocks. You can change any other day too.", '<button class="small" id="chgBtn">Change</button>')
     + optRow('🏖 Day off today', d.offToday ? "Today is a day off for every course. Undo it to bring today's plan back." : 'Skip today for every course. Plans move ahead to the next study day and your streak stays safe.', `<button class="small" id="dayOff">${d.offToday ? '↩ Undo day off' : 'Take a day off'}</button>`);
-  h += optRow('✨ Smart timetable', 'Learns when you study and plans each chapter as one uninterrupted session. It adds a little study time each week you manage it.', pgBtn('smart', smartOn() ? 'Settings' : 'Turn on', smartOn() ? '' : 'primary'))
+  h += optRow('✨ Smart timetable', 'Learns your study times and breaks. The daily ladder controls growth when enabled; otherwise, growth is weekly.', pgBtn('smart', smartOn() ? 'Settings' : 'Turn on', smartOn() ? '' : 'primary'))
     + (d.owners.length > 1 ? optRow('🤖 Plan all my courses', 'Makes one plan for every course and shares your daily time between them, easiest parts first.', pgBtn('autoplan', 'Plan everything')) : '');
   if(smartOn()) h += smartCard();
   return h;
@@ -6442,7 +6593,7 @@ function rsState(ctx){
   const lines = [...ctx.ids].map(([id, o]) => rsPlanLine(id, o, k0));
   L.push('Study plans (use the id in "plan"):', ...(lines.length ? lines : ['(no courses with anything left to study)']));
   const off = Object.keys(store.settings.offDays || {}).filter(k => k >= k0).sort();
-  L.push(`Daily goal: ${store.settings.goal || 60} min. Days off for all subjects: ${off.join(', ') || 'none'}.`);
+  L.push(`Daily goal: ${dailyGoalMinutes()} min. ${ladderOn() ? "Daily ladder is on: use its limit across all courses; never increase it to catch up. " : ""} Days off for all subjects: ${off.join(', ') || 'none'}.`);
   L.push(`Usual study hours: ${rsClk(st.from)}-${rsClk(st.to)}${st.max ? `, at most ${st.max} min of study per day in total` : ''}. Sessions are ${st.block} min with ${st.gap} min breaks.`);
   const rules = ctx.busy.filter(x => x.kind === 'rule'), blocks = ctx.busy.filter(x => x.kind === 'day');
   L.push(rules.length ? 'Weekly busy times: ' + rules.map(r => `${r.id} "${rsTitle(r.t, 'Busy')}" ${dayNames(r.d)} ${rsClk(r.a)}-${rsClk(r.b)}`).join('; ') + '.' : 'Weekly busy times: none.');
@@ -6616,7 +6767,7 @@ function rsRestore(snap){
 // what decides whether Undo is still safe: nothing about the schedule has changed since the AI changed it
 function rsSig(){
   const s = store.settings, plans = rsAllOwners().map(o => [ownerKey(o), o.plan ? [o.plan.mode, o.plan.minutes, o.plan.date, o.plan.days, o.plan.order, o.plan.slow, o.plan.pace, o.plan.practice, o.plan.off] : null]);
-  return hashStr(JSON.stringify([s.offDays || {}, s.dayEdit || {}, s.cal || {}, s.goal || 0, plans]));
+  return hashStr(JSON.stringify([s.offDays || {}, s.dayEdit || {}, s.cal || {}, s.ladder || {}, s.goal || 0, plans]));
 }
 function rsFreeFor(k, op){   // free stretches of one day for a task, inside the task's own hours
   const k0 = dayKey(); let slots = freeSlots(k, k === k0 ? Math.ceil((nowMin() + 1) / 5) * 5 : 0);

@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta name="chapterbox-build" content="2026-11-30-task-paced">
+<meta name="chapterbox-build" content="2026-12-03-coach">
 <title>ChapterBox — split long lectures into chapter videos</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%23ff4e45'/><path d='M40 30v40l32-20z' fill='white'/></svg>">
 <style>
@@ -759,6 +759,94 @@ button.rs-chip{font-size:13px;padding:5px 11px;border-radius:999px;white-space:n
 .rs-h4{margin:12px 0 4px;font-size:14px}
 .rs-fine{font-size:12.5px;margin:14px 0 0}
 @media (max-width:560px){ .rs-tbl{font-size:13px} .rs-chg li{padding:9px 10px} }
+/* ===== v22: 🧭 study coach ===== */
+.co-bar{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 4px}
+.co-card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:0 0 12px;min-width:0}
+.co-home{background:linear-gradient(135deg,rgba(57,135,229,.10),rgba(255,78,69,.06)),var(--panel)}
+.co-h{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:4px}
+.co-h > b{font-size:15px}
+.co-h .muted{flex:1;min-width:0;font-size:12.5px}
+.co-intro ul{margin:8px 0 12px;padding-left:20px;line-height:1.55}
+.co-intro li{margin:5px 0}
+.co-tl{display:flex;flex-direction:column}
+.co-row{display:grid;grid-template-columns:150px 10px minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 6px;border-top:1px solid var(--line)}
+.co-tl > .co-row:first-child,.co-tl > .co-gap:first-child{border-top:0}
+.co-t{font-variant-numeric:tabular-nums;font-size:13px;white-space:nowrap;display:flex;flex-direction:column;line-height:1.3}
+.co-t small{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+.co-dot{display:inline-block;width:10px;height:10px;border-radius:50%;flex:none;vertical-align:middle}
+.co-w{min-width:0;display:flex;flex-direction:column;gap:2px}
+.co-w b{font-size:14px}
+.co-w .u{font-size:13px;overflow-wrap:anywhere}
+.co-w small{font-size:12px;color:var(--muted)}
+.co-b{display:flex;gap:6px;align-items:center;justify-content:flex-end;flex-wrap:wrap}
+.co-row.done .co-w b,.co-row.done .co-w .u{color:var(--muted);text-decoration:line-through}
+.co-row.done .co-dot{opacity:.4}
+.co-row.now,.co-row.next1{background:var(--active);border-radius:10px;border-top-color:transparent}
+.co-row.now .co-t small{color:var(--accent)}
+.co-row.missed .co-t,.co-row.missed .co-t small{color:var(--warn)}
+.co-gap{padding:5px 6px 5px 176px;font-size:12px;color:var(--muted);border-top:1px dashed var(--line)}
+.co-gap.busy{color:var(--text);opacity:.75}
+.co-st{font-size:12.5px;white-space:nowrap}
+.co-ok{color:var(--good)}
+.co-bad{color:var(--warn)}
+.co-en{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:4px 0 6px;font-size:13px}
+.co-en button.on{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+.co-en .muted{font-size:12px}
+.co-next{display:flex;gap:10px 14px;align-items:center;flex-wrap:wrap;background:var(--active);border-radius:12px;padding:10px 12px;margin:4px 0 6px}
+.co-next .co-w{flex:1 1 220px}
+.co-msgs{margin:10px 0 6px}
+.co-mx th{text-align:center}
+.co-mx td.t{text-align:center}
+.co-subt td{vertical-align:middle}
+.co-subt button{margin-top:4px}
+.co-ans{margin-top:10px;line-height:1.55}
+.co-ans p{margin:6px 0}
+/* settings window */
+.co-sec{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:12px 0;background:var(--card);min-width:0}
+.co-sec h3{margin:0 0 6px;font-size:15px}
+.co-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:4px 12px}
+.co-grid label{margin:6px 0 0;display:flex;flex-direction:column;gap:4px}
+.co-grid select{font:inherit;background:var(--input);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:7px 8px;width:100%;min-width:0}
+.co-sec select{max-width:100%}
+.co-meals{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+.co-meal{display:flex;gap:8px 14px;align-items:center;flex-wrap:wrap}
+.co-meal .chk{min-width:130px}
+.co-ft{display:inline-flex;gap:6px;align-items:center}
+.co-ft input{width:118px}
+.co-rule{display:flex;gap:6px 10px;align-items:center;flex-wrap:wrap;padding:8px 0;border-top:1px dashed var(--line)}
+.co-rule:first-child{border-top:0}
+.co-rule .r-t{flex:1 1 160px;width:auto;min-width:0}
+.co-wk{display:inline-flex;gap:3px;flex-wrap:wrap}
+.co-tg{margin:0;display:inline-block;position:relative;cursor:pointer;color:var(--text)}
+.co-tg input{position:absolute;opacity:0;width:1px;height:1px;margin:0;pointer-events:none}
+.co-tg span{display:inline-block;min-width:30px;padding:4px 0;text-align:center;border:1px solid var(--line);border-radius:7px;font-size:12px;background:var(--panel2)}
+.co-tg input:checked + span{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+.co-tg input:focus-visible + span{outline:2px solid #3d6bff}
+.co-days7{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.co-dd{display:flex;flex-direction:column;gap:3px;align-items:stretch;text-align:center;font-size:13px;min-width:0}
+.co-dd input{padding:6px 2px;text-align:center}
+.co-dd small{font-size:11px;min-height:14px}
+.co-subj{border-top:1px solid var(--line);padding:10px 0 4px}
+.co-subj:first-of-type{border-top:0}
+.co-subj-h{display:flex;gap:6px 12px;align-items:center;flex-wrap:wrap;justify-content:space-between}
+.co-subj-h .chk{margin:0;color:var(--text);font-size:14px}
+.co-subj-h .muted{font-size:12px}
+.co-subj-d{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px;font-size:12.5px}
+.co-flash{animation:coflash 1.6s ease 1}
+@keyframes coflash{0%,40%{background:var(--active)}100%{background:transparent}}
+.co-prevsec .plan-table{margin-top:8px}
+.co-mx{min-width:620px}
+.co-subt{min-width:540px}
+.co-mx td:first-child,.co-subt td:first-child{min-width:130px}
+@media (max-width:640px){
+  .co-h .muted{order:3;flex-basis:100%}
+  .co-row{grid-template-columns:86px 8px minmax(0,1fr);gap:8px;padding:8px 4px}
+  .co-row .co-b{grid-column:3;justify-content:flex-start}
+  .co-gap{padding-left:106px}
+  .co-days7{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .co-ft input{width:104px}
+}
+@media (prefers-reduced-motion:reduce){.co-flash{animation:none}}
 </style>
 </head>
 <body>
@@ -828,7 +916,7 @@ function loadStore(){
 let saveWarned = false, liveT = 0, liveWatch = false;
 function save(){
   syncTaskCompletions();
-  diffCache.clear();
+  diffCache.clear(); coSlotMemo = null; coFutMemo = null;
   if(liveWatch){ clearTimeout(liveT); liveT = setTimeout(liveTick, 10000); }   // the live calendar link follows changes a few seconds after you stop
   try{ localStorage.setItem(KEY, JSON.stringify(store)); }
   catch(e){ if(!saveWarned){ toast('Could not save: browser storage is blocked here'); saveWarned = true; } }
@@ -1209,7 +1297,7 @@ let view = 'home';
 function render(){
   renderLibrary();
   const v = cur(), any = store.videos.length > 0, watch = view === 'watch' && !!v, sm = simple();
-  const pg = watch ? 'watch' : sm || view === 'roadmap' ? pageOf() : 'home';
+  const pg = watch ? 'watch' : sm || view === 'roadmap' || view === 'coach' ? pageOf() : 'home';
   document.body.classList.toggle('simple', sm); document.body.dataset.page = pg;
   const empty = !any && pg === 'home';
   $('#emptyView').hidden = !empty; $('#homeView').hidden = empty || watch; $('#watchView').hidden = !watch;
@@ -1576,6 +1664,7 @@ function helpModalFull(){
   openModal(`<h2>How ChapterBox works</h2>
     <ul style="padding-left:18px">
       <li>Each chapter plays <b>only its part</b> of the YouTube video and stops at its end, like a separate video. When it finishes, it gets a ✓ and the next one starts (if auto-play is on).</li>
+      <li><b>🧭 Coach</b> (⋯ → Coach): one plan for all your courses, fitted into your free time around your commitments, deadlines and daily limits. Missed work moves forward without piling up.</li>
       <li><b>🏠 Home</b> shows Continue watching, your daily goal, 🔥 streak, the last 7 days, today's plan and all your playlists.</li>
       <li><b>📅 Plan</b> (above the video or on a playlist card): pick minutes a day or a finish date and your study days. Chapters stay whole in the day-by-day plan; long lectures without chapter markers can still be split into parts that fit your day.</li>
       <li><b>📚 Playlists</b>: + Add → Playlist. The <b>📥 Grab chapters</b> bookmark brings every lecture with its chapters. Paste a link to add one without chapters. <b>🎞 No chapters</b> / <b>✂️ Use chapters</b> switches any time.</li>
@@ -1654,7 +1743,7 @@ $('#addBtn').onclick = () => addVideoModal();
 $('#homeBtn').onclick = showHome;
 $('#logo').onclick = showHome;
 $('#themeBtn').onclick = () => { store.settings.theme = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light'; save(); applyTheme(); };
-$('#menuBtn').onclick = e => { e.stopPropagation(); popMenu(e.currentTarget, [['🤖 Plan all my courses', autoPlanModal], ['🔑 AI helper (optional)', aiModal], ['📋 Week timetable', () => weekModal(0)], ['🤖 Reschedule with AI', () => rsOpen()], ['🗓 Auto-schedule & calendar', () => calModal()], ['✨ Smart timetable', () => smartModal()], ['🔥 Weak-spot map', () => weakModal()], ['❓ Confusion queue', () => queueModal()], [`🧠 Explain before next: ${feynOn() ? 'on' : 'off'}`, toggleFeyn], [`🔁 Spaced review: ${store.settings.revise === false ? 'off' : 'on'}`, toggleRevise], ['⬇️ Export backup', exportBackup], ['⬆️ Import backup', () => $('#importFile').click()], ['❓ Help & shortcuts', helpModal], ['🧩 Use the simple layout (separate pages)', () => setLayout('simple')]]); };
+$('#menuBtn').onclick = e => { e.stopPropagation(); popMenu(e.currentTarget, [['🧭 Coach', () => showPage('coach')], ['🤖 Plan all my courses', autoPlanModal], ['🔑 AI helper (optional)', aiModal], ['📋 Week timetable', () => weekModal(0)], ['🤖 Reschedule with AI', () => rsOpen()], ['🗓 Auto-schedule & calendar', () => calModal()], ['✨ Smart timetable', () => smartModal()], ['🔥 Weak-spot map', () => weakModal()], ['❓ Confusion queue', () => queueModal()], [`🧠 Explain before next: ${feynOn() ? 'on' : 'off'}`, toggleFeyn], [`🔁 Spaced review: ${store.settings.revise === false ? 'off' : 'on'}`, toggleRevise], ['⬇️ Export backup', exportBackup], ['⬆️ Import backup', () => $('#importFile').click()], ['❓ Help & shortcuts', helpModal], ['🧩 Use the simple layout (separate pages)', () => setLayout('simple')]]); };
 $('#focusBtn').onclick = focusMenu;
 $('#activitiesBtn').onclick = () => activitiesModal(dayKey());
 function applyTheme(){
@@ -1721,8 +1810,9 @@ function renderHomeClassic(){
   el.innerHTML = `<div class="home">
     <div class="hello"><div><h1>${['Good morning', 'Good afternoon', 'Good evening'][new Date().getHours() < 12 ? 0 : new Date().getHours() < 17 ? 1 : 2]}! 👋</h1>
       <p class="muted">${offToday ? '🏖 Day off today. Your plans moved ahead and your streak is safe.' : ts >= goal ? "Today's goal is done. Nice work! 🎉" : `${fmtDur(goal - ts)} more to reach today's goal.`}</p></div><div class="row">${activitiesButton()}<button class="primary" id="fiveBtn" title="Starts the easiest next part. You can stop after 5 minutes">⏱ Just 5 minutes</button></div></div>
+    ${coachOn() ? coachHomeCard() : coachPromo()}
     ${roadmapHomeCard()}
-    ${coachCard()}
+    ${coachOn() ? '' : coachCard()}
     ${last && lc ? `<div class="cont" id="contCard"><img src="${thumb(last.ytId)}" alt="" onerror="this.remove()"><div style="flex:1;min-width:0">
       <div class="muted" style="font-size:12px">Continue watching${courseOf(last) ? ' · 📚 ' + esc(courseOf(last).title) : ''}</div>
       <h3 style="margin:4px 0">${esc(last.title)}</h3><div>${lc.idx + 1}. ${esc(lc.title)} <span class="muted">${lc.len != null ? '· ' + fmt(lc.len) : ''}</span></div>
@@ -1737,9 +1827,9 @@ function renderHomeClassic(){
     </div>
     <div class="week">${week.map(x => `<div class="d ${dayKey(x.d) === dayKey() ? 'today' : ''}" title="${fmtDur(x.s)} studied"><span>${Math.round(x.s / 60)}m</span><div class="b" style="height:${Math.max(3, Math.round(x.s / top * 72))}px"></div>${DAYS[x.d.getDay()]}</div>`).join('')}</div>
     ${hmHtml()}
-    ${ladderCard()}
-    ${smartCard()}
-    ${plans.length ? `<div class="sec-h"><h2>📅 Today's plan</h2><div class="row">${rsMini()}<button class="small" id="wkBtn" title="Every session of the week with exact lengths, clock times and totals">📋 Week timetable</button><button class="small" id="calBtn" title="Plan around your calendar and put the study sessions in it">🗓 Auto-schedule</button><button class="small" id="chgBtn" title="Change today's study hours, start time or busy blocks. Any other day too">✏️ Change day</button><button class="small" id="dayOff" title="${offToday ? "Bring today's plans back" : 'No study today for any subject. Every plan moves ahead to the next study day'}">${offToday ? '↩ Undo day off' : '🏖 Day off today'}</button></div></div>` + energyCard() + schedCard() + (ladderOn() ? '<details><summary>Course progress and upcoming work</summary>' + energyOwners(plans).map(todayCard).join('') + '</details>' : energyOwners(plans).map(todayCard).join('')) : ''}
+    ${coachOn() ? '' : ladderCard()}
+    ${coachOn() ? '' : smartCard()}
+    ${plans.length && !coachOn() ? `<div class="sec-h"><h2>📅 Today's plan</h2><div class="row">${rsMini()}<button class="small" id="wkBtn" title="Every session of the week with exact lengths, clock times and totals">📋 Week timetable</button><button class="small" id="calBtn" title="Plan around your calendar and put the study sessions in it">🗓 Auto-schedule</button><button class="small" id="chgBtn" title="Change today's study hours, start time or busy blocks. Any other day too">✏️ Change day</button><button class="small" id="dayOff" title="${offToday ? "Bring today's plans back" : 'No study today for any subject. Every plan moves ahead to the next study day'}">${offToday ? '↩ Undo day off' : '🏖 Day off today'}</button></div></div>` + energyCard() + schedCard() + (ladderOn() ? '<details><summary>Course progress and upcoming work</summary>' + energyOwners(plans).map(todayCard).join('') + '</details>' : energyOwners(plans).map(todayCard).join('')) : ''}
     ${reviewSection()}
     ${weakCard()}
     ${cardsSection()}
@@ -1774,7 +1864,7 @@ function ownerCard(o){
     <div class="cb"><b>${o.order ? '📚 ' : ''}${esc(o.title)}</b>
     <div class="muted" style="font-size:12px">${pr.done}/${pr.total} ${pr.total === 1 ? 'part' : 'chapters'} · ${pct}%${pr.left ? ' · ' + fmtDur(pr.left) + ' left' : ''}${o.whole && o.order ? ' · 🎞 no chapters' : ''}</div>
     <div class="bar ${pct === 100 ? 'green' : ''}"><i style="width:${pct}%"></i></div>
-    <div class="row" style="margin-top:8px"><button class="primary small" data-open="${esc(ownerKey(o))}">▶ ${pr.done ? 'Continue' : 'Start'}</button><button class="small" data-plan="${esc(ownerKey(o))}">📅 ${o.plan ? 'Plan' : 'Make a plan'}</button></div></div></div>`;
+    <div class="row" style="margin-top:8px"><button class="primary small" data-open="${esc(ownerKey(o))}">▶ ${pr.done ? 'Continue' : 'Start'}</button>${coachOn() ? `<button class="small" data-co="setup:${esc(ownerKey(o))}">🧭 Coach</button>` : `<button class="small" data-plan="${esc(ownerKey(o))}">📅 ${o.plan ? 'Plan' : 'Make a plan'}</button>`}</div></div></div>`;
 }
 function goalModal(){
   if(ladderOn()) return ladderModal();
@@ -1806,7 +1896,8 @@ function remainingItems(o){
 // A plan skips those days and everything moves ahead to the next study day.
 function gOffs(){ return store.settings.offDays || {}; }
 function offKind(o, k, p, g){ g = g || gOffs(); p = p || o.plan || {}; return g[k] ? 'all' : (p.off || []).includes(k) ? 'mine' : null; }
-function planOwners(){ return [...store.courses, ...store.videos.filter(v => !courseOf(v))].filter(x => x.plan); }
+function planOwners(){ if(coachOn()) return [];   // the coach plans every course while it is on; course plans wait untouched
+  return [...store.courses, ...store.videos.filter(v => !courseOf(v))].filter(x => x.plan); }
 // today's part is a snapshot: a day off puts it aside, so Undo brings back exactly the same list
 function todayChanged(x){
   const k = dayKey();
@@ -2129,6 +2220,7 @@ function savePlanPace(enabled, maximum){
   calBump();
 }
 function planModal(o){
+  if(coachOn()) return coachSetup({focus: ownerKey(o)});   // the coach plans every course while it is on
   const defS = Math.max(5, Math.round((store.settings.goal || 60) / 3 / 5) * 5);
   const p0 = o.plan || {mode: 'minutes', minutes: store.settings.goal || 60, date: dayKey(new Date(Date.now() + 30 * 864e5)), days: [1, 2, 3, 4, 5, 6, 0], order: 'course', slow: {s: defS, d: 5, e: 7}, pace: store.settings.pace || 1.5};
   const pr = ownerProgress(o), n = pr.total - pr.done, today = dayKey(), sl0 = slowOf(p0, false);
@@ -2489,6 +2581,7 @@ function bindCoach(el){ el.querySelectorAll('[data-coach]').forEach(b => b.oncli
 
 // ================= 🤖 plan all my courses =================
 function autoPlanModal(){
+  if(coachOn()) return coachSetup();
   const owners = [...store.courses.filter(c => courseVideos(c).length), ...store.videos.filter(v => !courseOf(v))].filter(o => { const pr = ownerProgress(o); return pr.done < pr.total; });
   if(!owners.length){ toast('Add a lecture or a playlist first'); return; }
   const sel = new Set(owners.map(ownerKey)), goal = store.settings.goal || 60;
@@ -2790,6 +2883,7 @@ function nextPick(easy){
 // ================= ⏱ just 5 minutes =================
 let five = null;   // counts only while the video is playing
 function startFive(){
+  if(coachOn()) return coachFive();
   withEnergy(() => {
     const x = nextPick(true); if(!x){ toast('Add a lecture first'); return; }   // the easiest part, whatever your energy
     goSlice(x.v, x.c.idx, x.from, x.to);
@@ -2845,6 +2939,7 @@ function weekRows(w){
   return {days, late};
 }
 function weekModal(w){
+  if(coachOn()) return coachWeek(w);
   w = Math.max(0, Math.min(7, w || 0));
   const {days, late} = weekRows(w), tot = new Map(), csv = [['Date', 'Day', 'Start', 'End', 'Subject', 'What to study', 'Video', 'Study time']]; let ws = 0, wv = 0;
   const q = s => '"' + String(s).replace(/"/g, '""') + '"', mins = n => n >= 60 ? fmtDur(n * 60) : n + ' min';
@@ -3098,6 +3193,7 @@ function adaptiveDay(k, pieces, fromMin){
   return result;
 }
 function dailyGoalMinutes(k = dayKey()){
+  if(coachOn()) return coachTarget(coachCfg(), k) || 0;   // the coach's target for that weekday
   return ladderOn() && k >= ladderConfig().from ? ladderCap(k) : (store.settings.goal || 60);
 }
 function ladderHold(hold){
@@ -3270,7 +3366,7 @@ let calData = {src: []}, calMemo = null, calT = 0;
 try{ const j = JSON.parse(localStorage.getItem(CALK)); if(j && Array.isArray(j.src)) calData = j; }catch(e){}
 function calSave(){ try{ localStorage.setItem(CALK, JSON.stringify(calData)); return true; }catch(e){ return false; } }
 function calBump(){   // forget what was worked out; Home (behind the window) follows along
-  calMemo = null; clearTimeout(calT); calT = setTimeout(() => { if(onPage() && $('#modalBg').classList.contains('show')) renderHome(); }, 400);
+  calMemo = null; coSlotMemo = null; coFutMemo = null; clearTimeout(calT); calT = setTimeout(() => { if(onPage() && $('#modalBg').classList.contains('show')) renderHome(); }, 400);
 }
 
 // ---- reading a calendar file ----
@@ -3690,7 +3786,7 @@ function saveDailyActivities(k, list){
 }
 function activitiesModal(k, {start, done, back, checkin = false} = {}){
   const today = k === dayKey(), hours = dayHrs(k);
-  const energy = (start || checkin) && energyOpen();
+  const energy = (start || checkin) && (coachOn() ? !(coachRun().energy && coachRun().energy.d === dayKey()) && !!coachTarget(coachCfg(), k) : energyOpen());
   if(today) activityPromptedDay = k;
   openModal(`<h2>${today ? "What's on your schedule today?" : 'Activities for ' + fmtDay(parseDay(k))}</h2>
     <p class="muted">Block out your other activities for ${fmtDay(parseDay(k))}. ChapterBox will fit whole chapters around them.</p>
@@ -3700,8 +3796,8 @@ function activitiesModal(k, {start, done, back, checkin = false} = {}){
       <button type="button" class="small" id="activityAdd">＋ Add activity</button>
       ${hours.to < hours.from ? `<p class="hint">Times before ${fmtClock(hours.to)} count as the next morning of this study day.</p>` : ''}
       ${energy ? `<label class="activity-energy">Energy today <select id="activityEnergy"><option value="med">Normal</option><option value="low">Low</option><option value="high">High</option></select></label>` : ''}
-      ${today && ladderOn() ? `<div class="pl-way"><b>🌱 Today's ladder: ${ladderCap(k)} min across all courses</b><label class="activity-energy">How should the pace feel? <select id="activityLadder"><option value="grow" ${ladderHeld(k) ? '' : 'selected'}>Build up in small steps</option><option value="hold" ${ladderHeld(k) ? 'selected' : ''}>Stay at this level until I resume</option></select></label><p class="hint">Finish today’s assigned tasks to earn the next step. Busy or missed days never create extra catch-up work.</p></div>` : ''}
-      ${today && !ladderOn() ? pacePlanOption() : ''}
+      ${today && ladderOn() && !coachOn() ? `<div class="pl-way"><b>🌱 Today's ladder: ${ladderCap(k)} min across all courses</b><label class="activity-energy">How should the pace feel? <select id="activityLadder"><option value="grow" ${ladderHeld(k) ? '' : 'selected'}>Build up in small steps</option><option value="hold" ${ladderHeld(k) ? 'selected' : ''}>Stay at this level until I resume</option></select></label><p class="hint">Finish today’s assigned tasks to earn the next step. Busy or missed days never create extra catch-up work.</p></div>` : ''}
+      ${today && !ladderOn() && !coachOn() ? pacePlanOption() : ''}
       <p id="activityError" role="alert" hidden></p>
       <div class="actions"><button type="button" id="activityCancel">Cancel</button><button class="primary" id="activitySave" type="submit"></button></div>
     </form>`, true);
@@ -3749,7 +3845,8 @@ function activitiesModal(k, {start, done, back, checkin = false} = {}){
     if($('#taskPace')?.checked) savePlanPace(true, store.settings.goal || 60);
     saveDailyActivities(k, blocks.sort((a, b) => a.a - b.a));
     closeModal();
-    if(level) energyApply(level);
+    if(level && coachOn()){ coachRun().energy = {d: dayKey(), l: level}; save(); render(); }
+    else if(level) energyApply(level);
     else render();
     if(start) start();
     else if(done) done();
@@ -3830,6 +3927,7 @@ function gcalLink(time, mins, days){
 }
 // all study sessions of the next 8 weeks as calendar events. The same session keeps its id, so adding the file again updates it
 function icsBuild(alarm){
+  if(coachOn()) return coachIcsBuild(alarm);   // the coach's sessions go to your calendar (file and live link)
   const r = planSessions(56), stamp = utcStamp(new Date()), seq = Math.max(1, Math.floor((Date.now() - Date.UTC(2026, 0, 1)) / 6e4)), core = [];
   const L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//ChapterBox//Study plan//EN', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', 'X-WR-CALNAME:ChapterBox study', 'REFRESH-INTERVAL;VALUE=DURATION:PT1H', 'X-PUBLISHED-TTL:PT1H'];
   let n = 0, days = 0;
@@ -4751,7 +4849,7 @@ setInterval(() => {
   }catch(e){}
   if(st !== 1) return;
   applySpeed(); const sd = statDay(); sd.s += dt;
-  const pc = paceOf(ownerOf(v).plan); if(pc > 1) sd.x = (sd.x || 0) + dt * (pc - 1);   // pausing and notes: credited as study time, at your own pace
+  const pc = coachOn() ? coachPaceOf(ownerOf(v)) : paceOf(ownerOf(v).plan); if(pc > 1) sd.x = (sd.x || 0) + dt * (pc - 1);   // pausing and notes: credited as study time, at your own pace
   const okey = ownerKey(ownerOf(v)); sd.o = sd.o || {}; sd.o[okey] = (sd.o[okey] || 0) + dt;
   const hrs = store.hours || (store.hours = Array(24).fill(0)); hrs[new Date().getHours()] += dt; try{ trackBlk(dt); }catch(e){}
   const t = playerTime(); if(t == null) return;
@@ -5855,7 +5953,7 @@ function bindWeak(el){
 // ================= v19 · simple layout: a few clear pages instead of one long page =================
 // The old one-long-page layout still exists as "Classic" (More → Layout). Everything below only runs in the simple layout.
 const DEFAULT_LAYOUT = 'simple';
-const PAGES = [['home', '🏠', 'Home'], ['courses', '📚', 'Courses'], ['roadmap', '🗺️', 'Roadmap'], ['plan', '📅', 'Plan'], ['review', '🔁', 'Review'], ['progress', '📊', 'Progress'], ['more', '⚙️', 'More']];
+const PAGES = [['home', '🏠', 'Home'], ['courses', '📚', 'Courses'], ['roadmap', '🗺️', 'Roadmap'], ['coach', '🧭', 'Coach'], ['plan', '📅', 'Plan'], ['review', '🔁', 'Review'], ['progress', '📊', 'Progress'], ['more', '⚙️', 'More']];
 const simple = () => ((typeof store !== 'undefined' && store && store.settings && store.settings.layout) || DEFAULT_LAYOUT) !== 'classic';
 const onPage = () => view !== 'watch';
 const pageOf = () => PAGES.some(p => p[0] === view) ? view : 'home';
@@ -5873,7 +5971,7 @@ function drawNav(){
   const pg = onPage() ? pageOf() : '';
   nav.hidden = !store.videos.length && pg === 'home';
   let n = 0; try{ n = dueReviews().length + allDoubts().filter(x => !x.d.ok).length; }catch(e){}
-  nav.innerHTML = PAGES.map(([k, ic, lb]) => `<button data-page="${k}" class="${pg === k ? 'on' : ''}" ${pg === k ? 'aria-current="page"' : ''}><span class="ni">${ic}</span><span class="nl">${lb}</span>${k === 'review' && n ? `<i title="${n} to review">${n > 99 ? '99+' : n}</i>` : ''}</button>`).join('');
+  nav.innerHTML = PAGES.filter(([k]) => k !== (coachOn() ? 'plan' : 'coach')).map(([k, ic, lb]) => `<button data-page="${k}" class="${pg === k ? 'on' : ''}" ${pg === k ? 'aria-current="page"' : ''}><span class="ni">${ic}</span><span class="nl">${lb}</span>${k === 'review' && n ? `<i title="${n} to review">${n > 99 ? '99+' : n}</i>` : ''}</button>`).join('');
   nav.querySelectorAll('button').forEach(b => b.onclick = () => showPage(b.dataset.page));
 }
 function toggleTheme(){
@@ -6228,14 +6326,15 @@ const layoutNote = () => store.settings.layoutNote === 'show' ? `<div class="not
 // ---------- the main pages ----------
 function pgHome(d){
   const hr = new Date().getHours();
-  const status = d.offToday ? '🏖 Day off today. Your plans moved ahead and your streak is safe.' : d.ts >= d.goal ? "Today's goal is done. Nice work! 🎉" : `${fmtDur(d.goal - d.ts)} more to reach today's goal.`;
+  const status = coachOn() && !d.offToday && !d.goal ? '😌 Rest day today. The plan goes on tomorrow.' : d.offToday ? '🏖 Day off today. Your plans moved ahead and your streak is safe.' : d.ts >= d.goal ? "Today's goal is done. Nice work! 🎉" : `${fmtDur(d.goal - d.ts)} more to reach today's goal.`;
   return layoutNote() + `<div class="hello"><div><h1>${['Good morning', 'Good afternoon', 'Good evening'][hr < 12 ? 0 : hr < 17 ? 1 : 2]}! 👋</h1><p class="muted">${status}</p></div><div class="row">${activitiesButton()}<button class="primary" id="fiveBtn" title="Starts the easiest next part. You can stop after 5 minutes">⏱ Just 5 minutes</button></div></div>
     <p class="hint5 muted">Short on time or motivation? <b>Just 5 minutes</b> opens the easiest next part. You can stop after 5.</p>
+    ${coachOn() ? coachHomeCard() : coachPromo()}
     ${roadmapHomeCard()}
-    ${ladderCard()}
+    ${coachOn() ? '' : ladderCard()}
     ${contCard(d)}
-    ${d.plans.length ? `<div class="sec-h"><h2>📅 Today's plan</h2><div class="row">${rsMini()}<button class="small" data-pg="go:plan">See the whole plan</button></div></div>${d.offToday ? '' : calSet().on ? schedCard() || '<p class="muted">No sessions to schedule today.</p>' : energyOwners(d.plans).slice(0, 3).map(todayLite).join('')}` : ''}
-    ${coachLite(2)}
+    ${d.plans.length && !coachOn() ? `<div class="sec-h"><h2>📅 Today's plan</h2><div class="row">${rsMini()}<button class="small" data-pg="go:plan">See the whole plan</button></div></div>${d.offToday ? '' : calSet().on ? schedCard() || '<p class="muted">No sessions to schedule today.</p>' : energyOwners(d.plans).slice(0, 3).map(todayLite).join('')}` : ''}
+    ${coachOn() ? '' : coachLite(2)}
     <div class="stats two">${goalTile(d)}${streakTile()}</div>`;
 }
 function pgCourses(d){
@@ -6246,7 +6345,8 @@ function pgCourses(d){
   return h;
 }
 function pgPlan(d){
-  let h = pgHead('📅 Plan', 'Set study days and a daily target or finish date for each course. The timetable fits whole chapters into your available hours.') + ladderCard() + rsCard();
+  if(coachOn()) return pgHead('📅 Plan', 'Course plans are paused while your coach is on: it plans every course together.') + `<div class="notice"><div>🧭 <b>Your coach is planning all your courses.</b> Your old course plans are kept and come back if you turn the coach off.</div><div class="row"><button class="small" data-co="off">Turn coach off</button><button class="small primary" data-co="page">Open Coach</button></div></div>`;
+  let h = coachPromo() + pgHead('📅 Plan', 'Set study days and a daily target or finish date for each course. The timetable fits whole chapters into your available hours.') + ladderCard() + rsCard();
   if(d.plans.length){
     const checklists = energyOwners(d.plans).map(todayCard).join('');
     h += '<div class="sec-h"><h2>Today</h2></div>' + energyCard()
@@ -6279,6 +6379,7 @@ function pgMore(){
   const light = document.documentElement.dataset.theme === 'light', goal = store.settings.goal || 60, lay = simple() ? 'simple' : 'classic';
   return pgHead('⚙️ More', 'Settings, backup and help. Every option says what it does.')
     + optGrp('Study tools')
+    + optRow('🧭 Study coach', coachOn() ? 'On: it plans all your courses together around your day. Open it to see today, change settings or turn it off.' : 'Plans all your courses together around your real day: commitments, meals, deadlines and daily limits.', `<button class="small ${coachOn() ? '' : 'primary'}" data-co="${coachOn() ? 'page' : 'setup'}">${coachOn() ? 'Open' : 'Set up'}</button>`)
     + optRow('🍅 Focus timer', 'Study in focused blocks with breaks, like 25 minutes of focus and then a 5 minute break. If a timer ends mid-chapter, the break waits until that chapter ends.', pgBtn('focus', typeof focus !== 'undefined' && focus ? '⏹ Timer options' : 'Start a timer'))
     + optRow(`🎯 Daily goal: ${goal} min`, 'How many minutes you want to study every day. Your 🔥 streak counts every day you study at least 1 minute.', pgBtn('goal', 'Change'))
     + optRow('🧠 Explain before next', 'After each chapter you write 2–3 sentences in your own words before the next chapter unlocks. It takes a minute and makes things stick.', toggleBtn('feyn', feynOn()))
@@ -6297,7 +6398,7 @@ function pgMore(){
 }
 function pgNone(pg){
   if(pg === 'roadmap') return pgRoadmap();
-  const t = {courses: ['📚 Courses', 'Everything you added will show up here.'], plan: ['📅 Plan', 'Your plan keeps each chapter whole and schedules it on an eligible study day.'], review: ['🔁 Review', 'Chapters worth another look will show up here.'], progress: ['📊 Progress', 'Your goal, streak and study calendar will show up here.']}[pg] || ['ChapterBox', ''];
+  const t = {coach: ['🧭 Coach', 'Your study coach plans all your courses together, around your real day.'], courses: ['📚 Courses', 'Everything you added will show up here.'], plan: ['📅 Plan', 'Your plan keeps each chapter whole and schedules it on an eligible study day.'], review: ['🔁 Review', 'Chapters worth another look will show up here.'], progress: ['📊 Progress', 'Your goal, streak and study calendar will show up here.']}[pg] || ['ChapterBox', ''];
   return pgHead(t[0], t[1]) + (pg === 'plan' ? ladderCard() : '') + emptyNote('<b>Nothing here yet.</b><div class="muted" style="margin-top:4px">Add a YouTube video or playlist first. ChapterBox splits it into chapters, and then this page fills up.</div>', true);
 }
 
@@ -6306,11 +6407,11 @@ function renderPage(){
   const el = $('#homeView'), pg = pageOf(), any = store.videos.length > 0;
   try{ smartWeek(); }catch(e){}
   coachActs = [];
-  const d = any ? homeData() : null, f = {home: pgHome, courses: pgCourses, roadmap: pgRoadmap, plan: pgPlan, review: pgReview, progress: pgProgress, more: pgMore}[pg];
+  const d = any ? homeData() : null, f = {home: pgHome, courses: pgCourses, roadmap: pgRoadmap, coach: pgCoach, plan: pgPlan, review: pgReview, progress: pgProgress, more: pgMore}[pg];
   el.innerHTML = `<div class="home pg pg-${pg}">${any || pg === 'more' ? f(d) : pgNone(pg)}</div>`;
   bindPage(el, d);
 }
-function renderHome(){ return simple() || view === 'roadmap' ? renderPage() : renderHomeClassic(); }
+function renderHome(){ return simple() || view === 'roadmap' || view === 'coach' ? renderPage() : renderHomeClassic(); }
 function pgAct(a, e){
   if(a.startsWith('layout:')) return setLayout(a.slice(7));
   if(a.startsWith('go:')) return showPage(a.slice(3));
@@ -6399,6 +6500,7 @@ function helpSimple(){
     <div style="font-size:13.5px;line-height:1.9">
       <div>🏠 <b>Home</b> <span class="muted">Continue watching and what to do today.</span></div>
       <div>📚 <b>Courses</b> <span class="muted">Everything you added, and the lectures inside each playlist.</span></div>
+      <div>🧭 <b>Coach</b> <span class="muted">One plan for all your courses, with clock times for today and the week.</span></div>
       <div>📅 <b>Plan</b> <span class="muted">Daily plans, week timetable, calendar, smart timetable and 🤖 Reschedule with AI.</span></div>
       <div>🔁 <b>Review</b> <span class="muted">Hard chapters, ⭐ starred chapters and ❓ confusing moments.</span></div>
       <div>📊 <b>Progress</b> <span class="muted">Your goal, streak, and study calendar.</span></div>
@@ -6599,7 +6701,8 @@ function helpFullSimple(){
       'The <b>Courses</b> page lists everything you added. Open a playlist\'s <b>Lectures</b> list to jump to any lecture.',
       '<b>⚙ Options → Edit chapters</b> fixes where chapters start. <b>Play without chapters / Use chapters</b> switches any time.',
       '<b>⚙ Options → 🔗 Share</b> sends a lecture or a playlist, split into its chapters, to friends.']) }
-    ${sec('📅 Planning', 'plans, days off, timetables, calendar', [
+    ${sec('📅 Planning', 'coach, plans, days off, timetables, calendar', [
+      '<b>🧭 Coach</b> (Coach tab): one plan for all your courses. Tell it your study hours, commitments (college, classes), meals, a daily target for each weekday, and for each subject a priority, deadline, daily limit and pace. It fits every day into your free time, gives deadlines the share they need, cuts long lectures into equal parts, lets subjects take turns, and moves missed work forward without piling it up. While it is on, course plans are paused.',
       '<b>🗺️ Roadmap</b> (Home or the Roadmap tab): see every course together, completed chapters, milestones and the next chapter in each course. Click a yellow course box to open its full map, then click any chapter for details and completion controls. Drag or zoom the map, or switch to List. <b>Need a gentle start?</b> picks the shortest next chapter among today’s eligible courses and plays it through to the end. Add your own reason for learning to keep it in view.',
       '<b>📅 Plan page</b>: pick minutes a day or a finish date, and your study days. Chapters stay whole in the day-by-day plan; long lectures without chapter markers can still be split into parts that fit your day.',
       '<b>🏖 Days off</b>: on the Plan page, <b>Day off today</b> skips today for every subject, and <b>⏭ Shift to next day</b> on a plan\'s card skips it for one. Add future days off inside a plan (More options). Plans move ahead to the next study day, unfinished parts carry over (marked ↪), and days off do not break your streak.',
@@ -7281,6 +7384,880 @@ function rsKeys(e){
   if(e.key === 'Enter' && (e.ctrlKey || e.metaKey) && (RS.screen === 'ask' || RS.screen === 'clarify')){ e.preventDefault(); rsSend(RS.screen === 'clarify'); }
 }
 document.addEventListener('keydown', rsKeys, true);
+
+
+// ================= 🧭 v22 · study coach: one planner for every course, built around your real day =================
+// How it plans (all on this device, no AI needed):
+// · a day never gets more than the free time between your commitments and meals, so nothing piles up by itself
+// · deadlines get the share of every day they need to finish on time; the rest is shared by priority
+// · a subject never goes past its own daily limit
+// · long videos are cut into equal parts (no 1-minute scraps), short videos are grouped, real chapters stay whole
+// · subjects take turns, the hardest goes first while you are fresh, and whatever you miss moves forward on its own
+var coSlotMemo = null, coFutMemo = null;
+var CO_PRIO = {1: 1, 2: 2, 3: 3.5}, CO_PNAME = {1: 'Low', 2: 'Normal', 3: 'High'};
+var CO_WEEK = [1, 2, 3, 4, 5, 6, 0];   // Monday first on screen
+var CO_ENERGY = {
+  low: {i: '🪫', n: 'Low', f: 0.7, t: 'a lighter day: about 70% of the plan, easier subjects first'},
+  med: {i: '🔋', n: 'Normal', f: 1, t: 'your normal plan'},
+  high: {i: '⚡', n: 'High', f: 1.2, t: 'a bigger day: about 120% of the plan, hardest subjects first'}
+};
+var CO_PACES = [[1, '1 h (just watching)'], [1.25, '1 h 15 min'], [1.5, '1 h 30 min (notes)'], [1.75, '1 h 45 min (notes + practice)'], [2, '2 h (solving along)'], [2.5, '2 h 30 min']];
+
+function coachOn(){ const s = typeof store !== 'undefined' && store && store.settings; return !!(s && s.coach && s.coach.on); }
+const coNum = (v, lo, hi, d) => v == null || v === '' || !Number.isFinite(+v) ? d : Math.max(lo, Math.min(hi, Math.round(+v)));
+const coAdd = (k, n) => { const d = parseDay(k); d.setDate(d.getDate() + n); return dayKey(d); };
+const coMin = m => { m = Math.round(m || 0); return m >= 60 ? fmtDur(m * 60) : m + ' min'; };
+function coachCfg(c){
+  c = c || store.settings.coach || {};
+  const days = Array.isArray(c.days) && c.days.length === 7 ? c.days.map(x => coNum(x, 0, 960, 0)) : [120, 180, 180, 180, 180, 180, 240];
+  return {on: !!c.on, days, pref: c.pref == null || c.pref === '' ? null : coNum(c.pref, 0, 1439, null),
+    block: coNum(c.block, 15, 120, 50), brk: coNum(c.brk, 0, 30, 10), longBrk: coNum(c.longBrk, 0, 90, 30), longEvery: coNum(c.longEvery, 0, 8, 3),
+    hardFirst: c.hardFirst !== false, review: coNum(c.review, 0, 60, 15), whole: coNum(c.whole, 30, 240, 90),
+    subjects: c.subjects && typeof c.subjects === 'object' ? c.subjects : {}};
+}
+function coachSub(cfg, o){
+  const s = cfg.subjects[ownerKey(o)] || {}, p = o.plan || {};
+  const pace0 = +store.settings.pace > 1 ? +store.settings.pace : 1.5;
+  return {on: s.on !== false, prio: [1, 2, 3].includes(+s.prio) ? +s.prio : 2,
+    due: /^\d{4}-\d{2}-\d{2}$/.test(s.due || '') ? s.due : '',
+    cap: coNum(s.cap, 0, 600, 0), pace: CO_PACES.some(x => x[0] === +s.pace) ? +s.pace : (CO_PACES.some(x => x[0] === +p.pace) && +p.pace > 1 ? +p.pace : pace0),
+    prac: coNum(s.prac, 0, 240, 0),
+    days: Array.isArray(s.days) && s.days.length ? s.days.map(Number).filter(d => d >= 0 && d <= 6) : [0, 1, 2, 3, 4, 5, 6],
+    order: ['course', 'smart', 'easy'].includes(s.order) ? s.order : 'course'};
+}
+function coachPaceOf(o){ return coachSub(coachCfg(), o).pace; }
+function coachOwners(){ return [...store.courses.filter(c => courseVideos(c).length), ...store.videos.filter(v => !courseOf(v))]; }
+function coachColors(){ const m = new Map(); hmOrder().forEach((k, i) => m.set(k, `var(--cat${i % 8 + 1})`)); return m; }
+function coachRun(){ return store.coachRun || (store.coachRun = {}); }
+function coachEnergy(){ const e = coachRun().energy; return e && e.d === dayKey() && CO_ENERGY[e.l] ? e.l : 'med'; }
+
+// ---- the work left in one subject, as units the timetable can place ----
+function coachSplit(u, parts){
+  const out = [];
+  for(let i = 0; i < parts; i++){
+    const a = u.from + Math.round(u.vlen * i / parts), b = i === parts - 1 ? u.from + u.vlen : u.from + Math.round(u.vlen * (i + 1) / parts);
+    out.push(Object.assign({}, u, {from: a, vlen: b - a, len: Math.max(60, Math.round((b - a) * u.pace)), atomic: false, cut: true, fail: 0, big: 0}));
+  }
+  return out;
+}
+function coachUnits(o, sub, cfg, reserved){
+  const blockS = cfg.block * 60, wholeS = Math.max(cfg.whole, cfg.block) * 60, key = ownerKey(o), out = [];
+  const capV = sub.cap ? Math.max(600, sub.cap * 60 - (sub.prac ? sub.prac * 60 : 0)) : 0;   // the daily limit, minus the day's practice
+  const partS = capV ? capV / Math.ceil(capV / blockS) : blockS;   // parts that divide the limit evenly: a 2 h limit gets three 40-min parts
+  for(const x of orderItems(o, remainingItems(o), sub.order)){
+    let from = x.from, len = x.len;
+    const r = reserved && reserved.get(x.v.id + ':' + x.c.key);
+    if(r != null){ const end = from + len; if(r >= end - 20) continue; if(r > from){ len = end - r; from = r; } }
+    const full = chapterLen(x.v, x.c) || 0;
+    const u = {key, o, v: x.v, c: x.c, li: x.li, from, vlen: len, len: Math.max(60, Math.round(len * sub.pace)), pace: sub.pace, atomic: !!x.atomic, est: !!x.est,
+      cut: from > 0.5 || (!!full && from + len < full - 5), d: diffAt(x.v, x.c.key).s};
+    // a real chapter stays whole up to your limit; a long video without chapters is cut into equal parts
+    const split = !u.est && (u.atomic ? u.len > wholeS : u.len > partS * 1.25);
+    if(split) out.push(...coachSplit(u, Math.ceil(u.len / partS)));
+    else out.push(u);
+  }
+  return out;
+}
+
+// ---- one day: the free time it really has ----
+function coachSlots(k, fromMin){
+  if(fromMin) return freeSlots(k, fromMin);
+  if(!coSlotMemo) coSlotMemo = new Map();
+  if(!coSlotMemo.has(k)) coSlotMemo.set(k, freeSlots(k, 0));
+  return coSlotMemo.get(k);
+}
+function coachUsable(slots, cfg){   // free minutes once breaks between sessions are taken out
+  let u = 0;
+  for(const [a, b] of slots){ const len = b - a; if(len >= 10) u += Math.max(0, len - cfg.brk * Math.floor(len / (cfg.block + cfg.brk))); }
+  return u * 60;
+}
+function coachTarget(cfg, k){   // minutes you want to study on a date (a day you changed by hand wins)
+  if(gOffs()[k]) return 0;
+  const ov = dayOv(k) || {};
+  return ov.max ? +ov.max : cfg.days[parseDay(k).getDay()];
+}
+function coachDayInfo(cfg, k, now, energyF){
+  const d = parseDay(k), dow = d.getDay();
+  if(gOffs()[k]) return {k, d, dow, off: 'off', target: 0, slots: [], usable: 0, pref: 0};
+  let target = coachTarget(cfg, k) * 60;
+  if(!target) return {k, d, dow, off: 'rest', target: 0, slots: [], usable: 0, pref: 0};
+  if(now) target = Math.max(0, target * (energyF || 1) - studied(store.stats[k]));
+  const slots = coachSlots(k, now ? nowMin() + 1 : 0), ov = dayOv(k) || {}, h = dayHrs(k);
+  const pref = ov.pref != null ? ov.pref : cfg.pref != null ? cfg.pref : h.from;
+  return {k, d, dow, off: null, target, slots, usable: coachUsable(slots, cfg), maxSlot: Math.max(0, ...slots.map(([a, b]) => b - a)), pref: Math.max(pref, now ? nowMin() + 1 : 0)};
+}
+// how much of a day a subject can really use when its parts are about L minutes long (short free stretches don't fit long parts)
+function coachFit(d, L, cfg){
+  if(d.off || !d.slots.length) return 0;
+  let m = 0; for(const [a, b] of d.slots) m += Math.floor((b - a + cfg.brk) / (L + cfg.brk)) * L;
+  return Math.min(d.target, d.usable, m * 60);
+}
+// spaced reviews and flashcards that will be due on each date (what is known today), capped by your review time
+function coachRevMap(cfg){
+  const m = new Map(), k0 = dayKey(); if(!cfg.review) return m;
+  const add = (k, s) => m.set(k, (m.get(k) || 0) + s);
+  if(store.settings.revise !== false) for(const v of store.videos) for(const [key, r] of Object.entries(v.rev || {})){
+    if(!r || !r.due || !v.done[key]) continue;
+    const c = chapters(v).find(x => String(x.key) === key);
+    add(r.due < k0 ? k0 : r.due, Math.max(120, ((c && c.len) || 600) / 2));
+  }
+  const ids = new Set(store.videos.map(v => v.id));
+  for(const x of cards()) if(x && x.due && ids.has(x.v)) add(x.due < k0 ? k0 : x.due, 12);
+  for(const [k, s] of m) m.set(k, Math.min(cfg.review * 60, Math.max(300, Math.round(s / 300) * 300)));
+  return m;
+}
+
+
+// ---- one day on the clock: the free stretches are filled in time order ----
+// Each gap goes to the subject that is owed the most time and whose next part fits the gap. Inside a subject the order
+// never changes, short videos share a session, practice follows the subject's first session, and due reviews come first.
+function coachFillDay(di, el, cfg, start, room, opt){
+  const blockS = cfg.block * 60, brk = cfg.brk, lb = Math.max(cfg.brk, cfg.longBrk), every = cfg.longEvery, up5 = m => Math.ceil(m / 5) * 5;
+  const st = new Map(el.map(s => [s, {i: 0, credit: s.credit, used: 0, prac: false, must: s.must || 0, share: Math.max(900, s.share || 0)}]));
+  const lim = s => s.sub.cap ? s.sub.cap * 66 : Infinity;   // a daily limit, with 10% give so a part isn't dropped for a minute
+  const pracOf = s => s.sub.prac && !(opt.pracDone && opt.pracDone.has(s.key)) ? s.sub.prac * 60 : 0;
+  const limV = s => lim(s) - (st.get(s).prac ? 0 : pracOf(s));   // videos leave room for the day's practice inside the limit
+  const dir = opt.lv === 'low' ? -1 : (opt.lv === 'high' || cfg.hardFirst) ? 1 : 0;   // hardest first while fresh, easiest first on a low day
+  const out = [], slots = di.slots.map(([a, b]) => [Math.max(a, start), b]).filter(([a, b]) => b - a >= 10);
+  let budget = room + 300, last = null, run = 0, end = null, streakN = 0, need = 0, revLeft = opt.rev || 0, pend = null;
+  const put = (t, len, x) => { const m = Math.ceil(len / 60); out.push(Object.assign({a: t, b: t + m, len}, x)); end = t + m; streakN++; need = every > 0 && streakN % every === 0 ? lb : brk; budget -= len; return up5(end + need); };
+  for(const [a, b] of slots){
+    let t = a;
+    if(end != null){ if(a - end >= lb) streakN = 0; t = Math.max(a, end + need); }
+    t = up5(t);
+    for(let guard = 0; guard < 80; guard++){
+      const gap = (b - t) * 60; if(gap < 600 || budget < 600) break;
+      if(revLeft && revLeft <= gap){ t = put(t, revLeft, {rev: true, s: null, units: []}); revLeft = 0; continue; }
+      if(pend){
+        const p = Math.min(pend.sub.prac * 60, budget, lim(pend) - st.get(pend).used);
+        if(p < 600){ pend = null; }
+        else if(p <= gap){ const x = st.get(pend); t = put(t, p, {prac: true, s: pend, units: []}); x.prac = true; x.used += p; last = pend; pend = null; continue; }
+      }
+      const cands = [];
+      for(const s of el){
+        const x = st.get(s), u = s.q[x.i];
+        if(!u || u.len > gap || u.len > budget || (x.used && x.used + u.len > limV(s))) continue;
+        cands.push(s);
+      }
+      if(!cands.length) break;
+      let pool = cands.filter(s => { const x = st.get(s); return x.credit >= s.q[x.i].len * 0.5; });
+      if(!pool.length) pool = cands;   // everyone got their share today: keep going up to today's target
+      // at most two sessions of one subject in a row while another subject can use the time (four if its deadline is in danger)
+      if(run >= (last && last.crit ? 4 : 2) && last && cands.some(s => s !== last)){ pool = pool.filter(s => s !== last); if(!pool.length) pool = cands.filter(s => s !== last); }
+      const early = out.filter(x => !x.rev).length < 2;
+      // subjects take turns: the one you just did waits, unless it is owed much more or its deadline is in danger
+      // who goes next: what must happen today for a deadline, then a deadline in danger, then whoever is owed the biggest part of
+      // their share (so a 2 h subject can't drown a 20 min one), then priority; the hardest goes first while you are fresh
+      const score = s => { const x = st.get(s); return (x.must > 60 ? 1000 : 0) + (s.crit ? 150 : 0) + 100 * Math.max(-1, Math.min(3, x.credit / x.share)) + CO_PRIO[s.sub.prio] * 5 + (early && dir ? dir * (s.q[x.i].d - 2.5) * 25 : 0) - (s === last ? (s.crit ? 10 : 40) : 0); };
+      const s = pool.reduce((p, q) => score(q) > score(p) ? q : p), x = st.get(s), units = [s.q[x.i]];
+      if(opt.trace) opt.trace.push({t, gap: gap / 60, budget: budget / 60, cands: cands.map(c => [c.key, Math.round(st.get(c).credit / 60), Math.round(c.q[st.get(c).i].len / 60), Math.round(score(c))]), pool: pool.map(c => c.key), pick: s.key});
+      let len = units[0].len; x.i++;
+      while(s.q[x.i] && s.q[x.i].len < blockS * 0.8 && len + s.q[x.i].len <= Math.min(gap, blockS * 1.15, budget) && x.used + len + s.q[x.i].len <= limV(s)){ units.push(s.q[x.i]); len += s.q[x.i].len; x.i++; }
+      t = put(t, len, {s, units});
+      x.credit -= len; x.used += len; x.must -= len; run = s === last ? run + 1 : 1; last = s;
+      if(pracOf(s) && !x.prac) pend = s;
+    }
+  }
+  return {sessions: out, st, placed: out.reduce((a, x) => a + x.len, 0)};
+}
+// start at your start time; only when the day's work doesn't fit after it, start a little earlier (never more than needed)
+function coachDay(di, el, cfg, room, opt){
+  let best = coachFillDay(di, el, cfg, di.pref, room, opt);
+  const first = di.slots.length ? di.slots[0][0] : di.pref;
+  if(room + (opt.rev || 0) - best.placed >= 900 && first < di.pref){
+    for(let s = di.pref - 15; s > first - 15; s -= 15){
+      const r = coachFillDay(di, el, cfg, Math.max(s, first), room, opt);
+      if(r.placed >= best.placed + 600) best = r;
+      if(room + (opt.rev || 0) - best.placed < 900) break;
+    }
+  }
+  return best;
+}
+
+// ---- the planner: day by day, from what is really left ----
+function coachSim(cfg, opt){
+  opt = opt || {};
+  const k0 = dayKey(), start = opt.start || k0, H = Math.max(1, opt.days || 366), blockS = cfg.block * 60;
+  const subs = [];
+  for(const o of coachOwners()){
+    const sub = coachSub(cfg, o); if(!sub.on) continue;
+    const q = coachUnits(o, sub, cfg, opt.reserved), lens = q.slice(0, 15).map(u => u.len / 60).sort((a, b) => a - b);
+    subs.push({o, key: ownerKey(o), sub, q, rem: q.reduce((a, u) => a + u.len, 0), total: q.reduce((a, u) => a + u.len, 0), vtotal: q.reduce((a, u) => a + u.vlen, 0),
+      L: Math.max(5, lens.length ? lens[lens.length >> 1] : cfg.block), credit: 0, finish: null, studyDays: 0});
+  }
+  const live = subs.filter(s => s.q.length), rev = coachRevMap(cfg), infos = [];
+  const info = i => infos[i] || (infos[i] = coachDayInfo(cfg, coAdd(start, i), i === 0 && start === k0 && opt.now !== false, opt.energy));
+  const lim = s => s.sub.cap ? s.sub.cap * 60 : Infinity;
+  const dayCap = d => d.off ? 0 : Math.max(0, Math.min(d.target, d.usable) - (rev.get(d.k) || 0));
+  const limVid = s => s.sub.cap ? Math.max(600, s.sub.cap * 60 - s.sub.prac * 60) : Infinity;   // a daily limit also holds the practice
+  const subCap = (s, d) => s.sub.days.includes(d.dow) ? Math.min(limVid(s), dayCap(d), coachFit(d, s.L, cfg)) : 0;
+  // the study time each deadline subject can still get before its deadline, on its own days, in stretches its parts fit.
+  // This looks ahead to the deadline even when only today is planned, so today gets a fair share, not everything
+  for(const s of live){
+    if(!s.sub.due || s.sub.due < start) continue;
+    const n = Math.min(400, dayDiff(start, s.sub.due) + 1), a = [];
+    for(let i = 0; i < n; i++) a.push(subCap(s, info(i)));
+    s.ahead = a; for(let i = a.length - 2; i >= 0; i--) a[i] += a[i + 1];
+  }
+  // a part too long for every free stretch (or day) of the next two weeks is cut into parts that fit, or it would wait forever
+  const roomy = (s, i) => { let m = 0; for(let j = i; j < i + 14; j++){ const d = info(j); if(s.sub.days.includes(d.dow) && dayCap(d) >= 600) m = Math.max(m, Math.min(d.maxSlot * 60, dayCap(d), s.sub.cap ? s.sub.cap * 66 : Infinity)); } return m; };
+  const days = [];
+  for(let i = 0; i < H && live.some(s => s.q.length); i++){
+    const di = info(i), day = {k: di.k, d: di.d, off: di.off, target: di.target, free: di.usable, sessions: []};
+    days.push(day);
+    if(di.off || !di.slots.length) continue;
+    const revLen = i === 0 && opt.review != null ? opt.review : (rev.get(di.k) || 0);
+    let room0 = Math.min(di.target, di.usable);
+    const revS = revLen && room0 >= revLen + 900 ? revLen : 0;
+    room0 -= revS;
+    if(room0 < 600 && !revS) continue;
+    const el = room0 >= 600 ? live.filter(s => s.q.length && s.sub.days.includes(di.dow)) : [];
+    for(const s of el){
+      const u = s.q[0], fit = roomy(s, i);
+      if(u && fit >= 600 && u.len > fit + 120) s.q.splice(0, 1, ...coachSplit(u, Math.ceil(u.len / Math.max(600, Math.min(blockS, fit)))));
+    }
+    // 1. deadlines. First every deadline subject gets what it MUST do today (what could not fit before its deadline any
+    //    more, even at its full daily limit, with a safety margin). Then, earliest deadline first, each gets the steady
+    //    share that finishes it on time. A deadline that can't be met any more gets at most 60% of the day, so it doesn't
+    //    make the others late too; a deadline in danger then gets whatever else it can use
+    const alloc = new Map(el.map(s => [s, 0])); let free = room0;
+    for(const s of el){ s.crit = false; s.lost = false; s.must = 0; }
+    const dues = el.filter(s => s.sub.due).sort((a, b) => a.sub.due.localeCompare(b.sub.due)), topOf = new Map(), rhoOf = new Map();
+    for(const s of dues){
+      const mine = Math.min(subCap(s, di), room0, s.rem), past = s.sub.due < di.k, ahead = past ? 0 : s.ahead ? s.ahead[i] || 0 : 0;
+      const rho = ahead > 0 ? s.rem / (ahead * 0.9) : 2;   // 0.9: whole parts never fill every free minute
+      s.crit = rho >= 0.85; s.lost = rho >= 1;
+      topOf.set(s, s.lost ? Math.min(mine, room0 * 0.6) : mine); rhoOf.set(s, rho);
+      const later = past || !s.ahead ? 0 : (s.ahead[i + 1] || 0) * 0.85, must = Math.max(0, Math.min(topOf.get(s), s.rem - later));
+      const q = Math.min(must, free); alloc.set(s, q); free -= q; s.must = q;
+    }
+    for(const s of dues){
+      const want = s.lost ? topOf.get(s) : Math.min(topOf.get(s), Math.ceil(rhoOf.get(s) * Math.min(subCap(s, di), room0) * 1.1));
+      const x = Math.max(0, Math.min(want - alloc.get(s), free)); alloc.set(s, alloc.get(s) + x); free -= x;
+    }
+    for(const s of dues) if(s.crit && free > 0){ const x = Math.max(0, Math.min(topOf.get(s) - alloc.get(s), free)); alloc.set(s, alloc.get(s) + x); free -= x; }
+    // 2. what is left is shared by priority, never past a daily limit
+    let pool = el.filter(s => lim(s) - alloc.get(s) > 30 && s.rem - alloc.get(s) > 30);
+    for(let g = 0; free > 60 && pool.length && g < 8; g++){
+      const W = pool.reduce((a, s) => a + CO_PRIO[s.sub.prio], 0); let used = 0;
+      for(const s of pool){ const give = Math.min(free * CO_PRIO[s.sub.prio] / W, lim(s) - alloc.get(s), s.rem - alloc.get(s)); alloc.set(s, alloc.get(s) + give); used += give; }
+      free -= used; if(used < 1) break;
+      pool = pool.filter(s => lim(s) - alloc.get(s) > 30 && s.rem - alloc.get(s) > 30);
+    }
+    // 3. shares are owed time; a share too small for one part is saved up, so small subjects still come up every few days
+    for(const s of el){ const a = alloc.get(s); s.share = a; s.credit = Math.max(-2 * blockS, Math.min(s.credit + a, Math.max(1.5 * a, (s.q[0] ? s.q[0].len : 0) + a, 1800))); }
+    // 4. put it on the clock
+    const trace = opt.traceDay === di.k ? [] : null;
+    const r = coachDay(di, el, cfg, room0, {rev: revS, lv: i === 0 ? opt.lv : null, pracDone: i === 0 ? opt.pracDone : null, trace});
+    if(trace) day.trace = trace;
+    day.sessions = r.sessions; day.room = room0; day.alloc = el.map(s => [s.key, Math.round(alloc.get(s))]);
+    for(const s of el){
+      const x = r.st.get(s);
+      if(x.i){ const took = s.q.splice(0, x.i); s.rem -= took.reduce((a, u) => a + u.len, 0); }
+      s.credit = x.credit; if(x.used) s.studyDays++;
+      if(!s.q.length && !s.finish) s.finish = di.k;
+    }
+  }
+  return {start, days, subs};
+}
+
+// ---- today: planned once, then kept steady while you study (it changes only when your day or settings change) ----
+function coachDaySig(k){
+  const c = calBase();
+  return hashStr(JSON.stringify([store.settings.coach, coachEnergy(), !!gOffs()[k], dayOv(k), c.from, c.to, c.rules, c.meals, c.buf, c.allDay, (calDays().get(k) || []).map(e => [e.a, e.b, e.all ? 1 : 0])]));
+}
+function coachPack(s, id){
+  return {id, a: s.a, b: s.b, s: s.s ? s.s.key : null, prac: !!s.prac, rev: !!s.rev, len: s.len,
+    units: (s.units || []).map(u => ({vid: u.v.id, key: u.c.key, from: Math.round(u.from), to: Math.round(u.from + u.vlen), vlen: Math.round(u.vlen), len: u.len, cut: !!u.cut, est: !!u.est}))};
+}
+function coachUnitDone(u){
+  const v = store.videos.find(x => x.id === u.vid); if(!v) return true;
+  if(v.done[u.key]) return true;
+  const c = chapters(v).find(x => String(x.key) === String(u.key)); if(!c) return true;
+  return !!u.cut && reachOf(v, c) >= u.to - 5;
+}
+function coachDone(s){
+  if(s.prac || s.rev) return !!((coachRun().today || {}).marks || {})[s.id];
+  return !!s.units.length && s.units.every(coachUnitDone);
+}
+function coachToday(force){
+  const k = dayKey(), run = coachRun(), sig = coachDaySig(k);
+  let t = run.today;
+  if(force || !t || t.date !== k || t.sig !== sig){
+    const prev = t && t.date === k ? t : null;
+    const now = nowMin(), keep = prev ? prev.sessions.filter(coachDone) : [];   // what you already did today stays on the list
+    const past = keep.filter(s => s.b <= now + 1), early = [...(prev && prev.early || []), ...keep.filter(s => s.b > now + 1)];   // done ahead of time: its time is free again
+    const cfg = coachCfg(), lv = coachEnergy();
+    const r = coachSim(cfg, {start: k, days: 1, now: true, energy: CO_ENERGY[lv].f, lv,
+      review: [...keep, ...early].some(s => s.rev) ? 0 : (coachRevMap(cfg).get(k) || 0), pracDone: new Set([...keep, ...early].filter(s => s.prac).map(s => s.s))});
+    const tag = Date.now().toString(36);
+    const fresh = (r.days[0] ? r.days[0].sessions : []).map((s, i) => coachPack(s, tag + '-' + i));
+    t = {date: k, sig, made: Date.now(), lv, sessions: [...past, ...fresh].sort((x, y) => x.a - y.a), early, marks: prev ? prev.marks || {} : {}};
+    run.today = t;
+    const h = run.hist || (run.hist = {}), plan = [...t.sessions, ...early].reduce((a, s) => a + s.len, 0);
+    // what today asked of you: a re-plan after missed sessions doesn't make the day look smaller than it was
+    h[k] = {plan: force && h[k] ? Math.max(plan, h[k].plan || 0) : plan, target: coachTarget(cfg, k) * 60};
+    for(const d of Object.keys(h)) if(d < plusDays(-60)) delete h[d];
+    coFutMemo = null; save();
+  }
+  return t;
+}
+// the days after today, planned from everything today does not already hold
+function coachFuture(){
+  if(coFutMemo && coFutMemo.day === dayKey()) return coFutMemo.r;
+  const t = coachToday(), reserved = new Map();
+  for(const s of t.sessions) if(!coachDone(s)) for(const u of s.units){ const key = u.vid + ':' + u.key; reserved.set(key, Math.max(reserved.get(key) || 0, u.to)); }
+  const r = coachSim(coachCfg(), {start: coAdd(dayKey(), 1), reserved, now: false});
+  coFutMemo = {day: dayKey(), r};
+  return r;
+}
+function coachDays(n){
+  const t = coachToday(), f = coachFuture(), k0 = dayKey(), cfg = coachCfg(), byK = new Map(f.days.map(d => [d.k, d])), out = [];
+  for(let i = 0; i < n; i++){
+    const k = i ? coAdd(k0, i) : k0, d = byK.get(k), tg = coachTarget(cfg, k) * 60;
+    out.push({k, d: parseDay(k), today: !i, off: gOffs()[k] ? 'off' : !tg ? 'rest' : null, target: tg, free: d ? d.free : null,
+      sessions: i ? (d ? d.sessions.map((s, j) => coachPack(s, k + '-' + j)) : []) : t.sessions});
+  }
+  return out;
+}
+function coachStatus(t, f){
+  const k = dayKey(), tl = new Map(), tv = new Map();
+  for(const s of t.sessions) if(s.s && !coachDone(s)){ tl.set(s.s, (tl.get(s.s) || 0) + s.len); tv.set(s.s, (tv.get(s.s) || 0) + s.units.filter(u => !coachUnitDone(u)).reduce((a, u) => a + u.vlen, 0)); }
+  return f.subs.map(s => {
+    const left = s.total + (tl.get(s.key) || 0), vleft = s.vtotal + (tv.get(s.key) || 0), done = left <= 0;
+    const finish = s.total > 0 ? s.finish : (tl.get(s.key) ? k : null), due = s.sub.due;
+    const late = !!due && !done && (due < k || !finish || finish > due), tight = !!due && !late && !done && !!finish && dayDiff(finish, due) <= 1;
+    return {o: s.o, key: s.key, sub: s.sub, left, vleft, finish, done, due, late, tight};
+  });
+}
+
+// ---- words ----
+function coachUnitLabel(u){
+  const v = store.videos.find(x => x.id === u.vid); if(!v) return 'A removed video';
+  const c = chapters(v).find(x => String(x.key) === String(u.key)); if(!c) return v.title;
+  const o = ownerOf(v);
+  return (o.order ? 'L' + (courseVideos(o).indexOf(v) + 1) + ' · ' : '') + partTitle(o, v, c) + (u.cut ? ` (${fmt(u.from)}–${fmt(u.to)})` : '') + (u.est ? ' · length not known yet' : '');
+}
+const coTitle = key => { const o = key && findOwner(key); return o ? o.title : 'A removed course'; };
+function coachSessName(s){ return s.rev ? '🔁 Review & flashcards' : s.prac ? '✍️ Practice · ' + coTitle(s.s) : coTitle(s.s); }
+function coachSessWhat(s){
+  if(s.rev) return 'Spaced reviews and flashcards that are due';
+  if(s.prac) return 'Solve problems from today’s lectures, redo examples without looking, or revise your notes';
+  return s.units.map(coachUnitLabel).join(' + ');
+}
+const coVideo = s => s.units.reduce((a, u) => a + u.vlen, 0);
+function coachState(s, isToday){
+  if(!isToday) return 'plan';
+  if(coachDone(s)) return 'done';
+  const n = nowMin();
+  return s.b <= n ? 'missed' : s.a <= n ? 'now' : 'next';
+}
+const coBusyIcon = e => e.meal ? '🍽' : e.mine ? '📌' : '🗓';
+
+// ---- what the coach tells you ----
+function coachMsgs(t, f){
+  const cfg = coachCfg(), k = dayKey(), now = nowMin(), out = [], run = coachRun(), hist = run.hist || {};
+  const add = (icon, html, btns, w) => out.push({icon, html, btns: btns || [], w: w || 0});
+  const ss = t.sessions, pend = ss.filter(s => !coachDone(s)), missed = pend.filter(s => s.b <= now), next = pend.find(s => s.b > now);
+  const firstAhead = () => { for(const d of f.days) if(d.sessions[0]) return {d, s: d.sessions[0]}; return null; };
+  const nextLine = () => { const nx = firstAhead(); return nx ? ` Next: <b>${DAYS[nx.d.d.getDay()]} ${fmtClock(nx.s.a)}</b> · ${esc(nx.s.rev ? 'Review' : coTitle(nx.s.s.key))}.` : ''; };
+  // 1. today
+  if(gOffs()[k]) add('🏖', 'Day off today. Your plan already moved ahead and your streak is safe.' + nextLine(), [], 100);
+  else if(!coachTarget(cfg, k)) add('😌', 'Rest day today.' + nextLine(), [], 100);
+  else if(!ss.length && f.subs.length && f.subs.every(s => !s.total)) add('🏆', 'Every course in your plan is finished. Amazing work! Add a new course and I will plan it in.', [], 100);
+  else if(!ss.length){
+    const met = studied(store.stats[k]) >= coachTarget(cfg, k) * 60;
+    add(met ? '🎉' : '🌙', (met ? "You already reached today's target. Anything more is a bonus." : "Nothing more fits into today's free time.") + nextLine(), [], 100);
+  } else {
+    if(missed.length) add('⚠️', `You missed <b>${missed.length} session${missed.length > 1 ? 's' : ''}</b> (${fmtDur(missed.reduce((a, s) => a + s.len, 0))}). I can fit what still makes sense into the rest of today.`, [['↻ Re-plan the rest of today', 'replan']], 95);
+    if(next) add(next.a <= now ? '▶' : '⏭', `${next.a <= now ? 'Now' : 'Next'}: <b>${fmtClock(next.a)} – ${fmtClock(next.b)}</b> · ${esc(coachSessName(next))}${next.units.length ? ` · <span class="muted">${esc(shortText(coachSessWhat(next), 80))}</span>` : ''}`, [['▶ Start', 'go:' + next.id], ['⏱ Just 5 minutes', 'five']], 90);
+    else if(!pend.length) add('🎉', `Today's plan is done (${fmtDur(ss.reduce((a, s) => a + s.len, 0))}). Anything more is a bonus.`, [], 90);
+  }
+  // new courses join the plan by themselves; say so once, so their settings can be checked
+  const fresh = f.subs.filter(s => s.total && !cfg.subjects[s.key]);
+  if(fresh.length) add('🆕', `${fresh.slice(0, 2).map(s => `<b>${esc(s.o.title)}</b>`).join(' and ')}${fresh.length > 2 ? ` and ${fresh.length - 2} more` : ''} joined your plan with Normal priority and no deadline.`, [['⚙ Set it up', 'setup:' + fresh[0].key]], 60);
+  // 2. how yesterday went
+  const y = plusDays(-1), hy = hist[y];
+  if(hy && hy.plan >= 600){
+    const did = studied(store.stats[y]), pct = Math.round(did / hy.plan * 100);
+    if(pct >= 100) add('💪', `Yesterday you did your whole plan (${fmtDur(did)}).`, [], 40);
+    else if(pct >= 60) add('👍', `Yesterday: ${fmtDur(did)} of ${fmtDur(hy.plan)} (${pct}%). The rest is already in the next days.`, [], 35);
+    else add('📉', `Yesterday: ${fmtDur(did)} of ${fmtDur(hy.plan)} (${pct}%). No stress: what you missed moved to the next days, and no day got longer than its target.`, [], 55);
+  }
+  // 3. deadlines
+  const st = coachStatus(t, f);
+  for(const s of st.filter(x => x.late).slice(0, 3))
+    add('⚠️', `<b>${esc(s.o.title)}</b> won't make its deadline (${fmtDay(parseDay(s.due))}). ${s.due < k ? 'The date has passed.' : s.finish ? 'At this pace it finishes ' + fmtDay(parseDay(s.finish)) + '.' : 'It doesn’t finish within a year at this pace.'}`, [['🛠 Fix it', 'fix:' + s.key]], 80);
+  for(const s of st.filter(x => x.tight).slice(0, 2))
+    add('⏳', `<b>${esc(s.o.title)}</b> finishes ${fmtDay(parseDay(s.finish))}, right before its deadline (${fmtDay(parseDay(s.due))}). Try not to skip it this week.`, [], 45);
+  // 4. reality check: is the plan one you can actually follow?
+  let P = 0, D = 0, n = 0;
+  for(let i = 1; i <= 7; i++){ const d = plusDays(-i), h = hist[d]; if(!h || !h.plan || gOffs()[d]) continue; n++; P += h.plan; D += Math.min(studied(store.stats[d]), h.plan * 1.5); }
+  if(n >= 3 && P >= 3 * 3600){
+    const r = D / P;
+    if(r < 0.6){ const f2 = Math.max(0.4, Math.min(0.9, Math.round(r * 1.25 * 20) / 20)); add('🎯', `Reality check: in the last ${n} days you did <b>${Math.round(r * 100)}%</b> of the plan (about ${fmtDur(D / n)} a day, ${fmtDur(P / n)} planned). A plan you can follow beats a perfect one.`, [[`Set my targets to ${Math.round(f2 * 100)}%`, 'scale:' + f2]], 70); }
+    else if(r >= 0.95 && n >= 5) add('🚀', `You did ${Math.round(r * 100)}% of your plan in the last ${n} days. Ready for a little more?`, [['+15 min a day', 'more:15']], 30);
+  }
+  // 5. a subject you keep skipping
+  if(Object.keys(hist).length >= 5) for(const s of st.filter(x => !x.done)){
+    let gap = 0; for(let i = 1; i <= 14; i++){ const sd = store.stats[plusDays(-i)]; if(sd && ((sd.o || {})[s.key] || 0) + ((sd.p || {})[s.key] || 0) >= 120) break; gap = i; }
+    if(gap >= 5){ const inToday = pend.find(x => x.s === s.key); add('💤', `You haven't studied <b>${esc(s.o.title)}</b> for ${gap >= 14 ? 'two weeks' : gap + ' days'}.${inToday ? ` It's in today's plan at ${fmtClock(inToday.a)}.` : ''}`, inToday ? [['▶ Start it', 'go:' + inToday.id]] : [], 50); break; }
+  }
+  // 6. targets that don't fit the free time, and very long days
+  const short = [], big = [];
+  for(const d of f.days.slice(0, 7)) if(!d.off && d.target){ if(d.target > d.free + 600) short.push(d); const tot = d.sessions.reduce((a, s) => a + s.len, 0); if(tot >= 7 * 3600) big.push([d, tot]); }
+  if(short.length) add('🗓', `On ${short.slice(0, 3).map(d => `<b>${DAYS[d.d.getDay()]}</b> (${fmtDur(d.free)} free)`).join(', ')}${short.length > 3 ? ' and more' : ''}, your target is more than your free time, so I planned only what fits.`, [['⚙ Change targets', 'setup']], 20);
+  if(big.length) add('🔥', `${DAYS[big[0][0].d.getDay()]} has <b>${fmtDur(big[0][1])}</b> of study. Very long days are hard to keep up.`, [['⚙ Change targets', 'setup']], 25);
+  if(cfg.days.every(x => x > 0)) add('🌿', 'No rest day in your week. One lighter day a week helps you keep going for longer.', [['⚙ Change targets', 'setup']], 8);
+  // 7. reviews, streak, tips
+  const rv = dueReviews().length, fc = dueCards().length, rs = ss.find(s => s.rev && !coachDone(s));
+  if(rv || fc) add('🔁', `${[rv ? rv + ' review' + (rv > 1 ? 's' : '') : '', fc ? fc + ' flashcard' + (fc > 1 ? 's' : '') : ''].filter(Boolean).join(' and ')} due today.${rs ? ` They are your warm-up at ${fmtClock(rs.a)}.` : ''}`, [['Open Review', 'review']], 32);
+  const sk = streak(); if(sk >= 3) add('🔥', `${sk}-day streak. Even one session today keeps it alive.`, [], 15);
+  if(st.length && !st.some(s => s.due)) add('💡', 'Tip: give your subjects deadlines. Then I can warn you early when one falls behind, and give it more time by myself.', [['⚙ Add deadlines', 'setup']], 6);
+  return out.sort((a, b) => b.w - a.w);
+}
+function coachMsgHtml(msgs, head){
+  if(!msgs.length) return '';
+  return `<div class="coach co-msgs">${head ? `<div class="coach-h"><b>🧭 Coach says</b></div>` : ''}${msgs.map(m => `<div class="tip"><span>${m.icon}</span><div>${m.html}</div>${m.btns.length ? `<div class="tip-b">${m.btns.map(([l, a], i) => `<button class="small${i === 0 && /^go:/.test(a) ? ' primary' : ''}" data-co="${esc(a)}">${esc(l)}</button>`).join('')}</div>` : ''}</div>`).join('')}</div>`;
+}
+
+// ---- the day, on the clock ----
+function coachRowHtml(s, st, colors){
+  const col = s.rev ? 'var(--muted)' : (colors.get(s.s) || 'var(--accent)'), v = coVideo(s);
+  const what = s.rev || s.prac ? esc(coachSessWhat(s)) : s.units.map(u => esc(coachUnitLabel(u)) + (s.units.length > 1 && coachUnitDone(u) ? ' ✅' : '')).join('<br>');
+  const meta = s.rev || s.prac ? fmtDur(s.len) : `${fmt(v)} of video · ${fmtDur(s.len)} of study`;
+  let btn = '';
+  if(st === 'done') btn = s.prac || s.rev ? `<button class="small" data-co="mark:${s.id}" title="Untick">✅ Done</button>` : '<span class="co-st co-ok">✅ Done</span>';
+  else if(st !== 'plan'){
+    const main = st === 'now' || st === 'next1' ? ' primary' : '';
+    btn = s.rev ? `<button class="small${main}" data-co="review">Open Review</button><button class="small" data-co="mark:${s.id}" title="Tick it off">✓</button>`
+      : s.prac ? `<button class="small${main}" data-co="go:${s.id}">Start</button><button class="small" data-co="mark:${s.id}" title="Tick it off">✓</button>`
+      : `<button class="small${main}" data-co="go:${s.id}">▶ Start</button>`;
+  }
+  return `<div class="co-row ${st}"><span class="co-t">${fmtClock(s.a)} – ${fmtClock(s.b)}${st === 'missed' ? '<small>missed</small>' : st === 'now' ? '<small>now</small>' : ''}</span><span class="co-dot" style="background:${col}"></span>
+    <div class="co-w"><b>${esc(coachSessName(s))}</b><span class="u">${what}</span><small>${meta}</small></div><div class="co-b">${btn}</div></div>`;
+}
+function coachDayHtml(day){
+  const cfg = coachCfg(), colors = coachColors(), h = dayHrs(day.k), end = h.to < h.from ? h.to + 1440 : h.to;
+  const all = busyOn(day.k).filter(e => !e.all && e.b > h.from && e.a < end);
+  // a meal inside a commitment (lunch during college) is not shown twice
+  const evs = all.filter(e => !all.some(f => f !== e && !f.meal && f.a <= e.a && f.b >= e.b && f.b - f.a > e.b - e.a)).map(e => ({e, a: e.a, b: e.b}));
+  const items = [...day.sessions.map(s => ({s, a: s.a, b: s.b})), ...evs].sort((x, y) => x.a - y.a || (x.e ? -1 : 1));
+  let html = '', prevEnd = null, prevBusy = false, first = true;
+  for(const it of items){
+    if(it.e){ html += `<div class="co-gap busy">${coBusyIcon(it.e)} ${esc(it.e.t)} · ${fmtClock(it.a)} – ${fmtClock(it.b)}</div>`; prevEnd = Math.max(prevEnd == null ? 0 : prevEnd, it.b); prevBusy = true; continue; }
+    if(prevEnd != null && it.a - prevEnd >= 5){ const g = it.a - prevEnd; if(!prevBusy || g > cfg.longBrk + 5) html += `<div class="co-gap">${g <= cfg.brk + 3 ? '☕ Break' : g <= cfg.longBrk + 5 ? '🚶 Long break' : '🕊 Free time'} · ${coMin(g)}</div>`; }
+    prevBusy = false;
+    let st = coachState(it.s, day.today);
+    if(st === 'next' && first){ st = 'next1'; first = false; } else if(st === 'now') first = false;
+    html += coachRowHtml(it.s, st, colors); prevEnd = Math.max(prevEnd == null ? 0 : prevEnd, it.b);
+  }
+  return html;
+}
+function coachTodayHtml(t){
+  const k = dayKey(), ear = t.early || [], ss = [...ear, ...t.sessions], done = ss.filter(s => ear.includes(s) || coachDone(s)), tot = ss.reduce((a, s) => a + s.len, 0), dn = done.reduce((a, s) => a + s.len, 0);
+  const day = {k, d: parseDay(k), today: true, sessions: t.sessions};
+  const earlyHtml = ear.map(s => `<div class="co-row done"><span class="co-t">done early</span><span class="co-dot" style="background:${s.rev ? 'var(--muted)' : coachColors().get(s.s) || 'var(--accent)'}"></span><div class="co-w"><b>${esc(coachSessName(s))}</b><span class="u">${esc(shortText(coachSessWhat(s), 120))}</span></div><div class="co-b"><span class="co-st co-ok">✅ Done</span></div></div>`).join('');
+  return `<div class="sec-h"><h2>Today · ${DAYS[day.d.getDay()]} ${fmtDay(day.d)}</h2><span class="muted" style="font-size:13px">${ss.length ? `${done.length} of ${ss.length} sessions · ${fmtDur(dn)} of ${fmtDur(tot)} · target ${coMin(coachTarget(coachCfg(), k))}` : ''}</span></div>
+    <div class="co-card">${ss.length ? `<div class="bar" style="margin:0 0 8px"><i style="width:${tot ? Math.round(dn / tot * 100) : 0}%"></i></div><div class="co-tl">${earlyHtml}${coachDayHtml(day)}</div>` : `<p class="muted" style="margin:4px 0">${gOffs()[k] ? '🏖 Day off.' : !coachTarget(coachCfg(), k) ? '😌 Rest day.' : 'No sessions left for today.'}</p>`}</div>`;
+}
+function coachEnergyRow(){
+  const lv = coachEnergy(), k = dayKey();
+  if(gOffs()[k] || !coachTarget(coachCfg(), k)) return '';
+  return `<div class="co-en"><span>How is your energy today?</span>${Object.entries(CO_ENERGY).map(([l, e]) => `<button class="small${lv === l ? ' on' : ''}" data-co="energy:${l}" title="${esc(e.t)}">${e.i} ${e.n}</button>`).join('')}<span class="muted">${esc(CO_ENERGY[lv].t)}</span></div>`;
+}
+function coachSubjHtml(t, f){
+  const st = coachStatus(t, f), colors = coachColors(); if(!st.length) return '';
+  const chip = s => s.done ? '<span class="co-ok">✅ Done</span>' : !s.due ? (s.finish ? '' : '<span class="muted">over a year</span>') : s.late ? `<span class="co-bad">⚠️ ${s.due < dayKey() ? 'deadline passed' : s.finish ? dayDiff(s.due, s.finish) + ' days late' : 'too late'}</span>` : s.tight ? '<span class="co-bad">⏳ just in time</span>' : '<span class="co-ok">✅ on time</span>';
+  return `<div class="sec-h"><h2>📚 Subjects &amp; deadlines</h2><button class="small" data-co="setup">⚙ Change</button></div>
+    <div class="wk-wrap"><table class="plan-table co-subt"><tr><th>Subject</th><th>Left</th><th>Priority</th><th>Deadline</th><th>Finishes</th></tr>
+    ${st.map(s => `<tr><td><span class="co-dot" style="background:${colors.get(s.key)}"></span> ${esc(s.o.title)}${s.sub.cap ? `<div class="muted" style="font-size:12px">max ${coMin(s.sub.cap)} a day</div>` : ''}</td>
+      <td class="t">${s.done ? '–' : `${fmtDur(s.vleft)} video<div class="muted" style="font-size:12px">${fmtDur(s.left)} study</div>`}</td><td>${CO_PNAME[s.sub.prio]}</td><td class="t">${s.due ? fmtDay(parseDay(s.due)) : '<span class="muted">none</span>'}</td>
+      <td class="t">${s.done ? '' : s.finish ? fmtDay(parseDay(s.finish)) : '–'}<div style="font-size:12px">${chip(s)}</div>${s.late ? `<button class="small" data-co="fix:${esc(s.key)}">🛠 Fix</button>` : ''}</td></tr>`).join('')}</table></div>`;
+}
+function coachPeekHtml(){
+  const days = coachDays(7), colors = coachColors(), subj = new Map(); let rev = Array(7).fill(0);
+  days.forEach((d, i) => d.sessions.forEach(s => { if(!s.s){ rev[i] += s.len; return; } const m = subj.get(s.s) || Array(7).fill(0); m[i] += s.len; subj.set(s.s, m); }));
+  const tot = days.map(d => d.sessions.reduce((a, s) => a + s.len, 0)), cell = x => x ? coMin(x / 60) : '–';
+  const row = (name, dot, m) => `<tr><td>${dot ? `<span class="co-dot" style="background:${dot}"></span> ` : ''}${esc(shortText(name, 30))}</td>${m.map(x => `<td class="t">${cell(x)}</td>`).join('')}<td class="t"><b>${cell(m.reduce((a, b) => a + b, 0))}</b></td></tr>`;
+  return `<div class="sec-h"><h2>📆 Next 7 days</h2><button class="small" data-co="week">📋 Full timetable with times</button></div>
+    <div class="wk-wrap"><table class="plan-table co-mx"><tr><th>Subject</th>${days.map((d, i) => `<th>${i ? DAYS[d.d.getDay()] : 'Today'}<div class="muted" style="font-weight:400;font-size:11px">${d.off === 'off' ? 'day off' : d.off === 'rest' ? 'rest' : fmtDay(d.d)}</div></th>`).join('')}<th>Total</th></tr>
+    ${[...subj].map(([key, m]) => row(coTitle(key), colors.get(key), m)).join('')}${rev.some(Boolean) ? row('🔁 Review & flashcards', 'var(--muted)', rev) : ''}
+    <tr class="wk"><td>Total study</td>${tot.map(x => `<td class="t">${cell(x)}</td>`).join('')}<td class="t">${cell(tot.reduce((a, b) => a + b, 0))}</td></tr></table></div>`;
+}
+function coachToolsHtml(){
+  const k = dayKey(), off = !!gOffs()[k], b = (act, label, cls) => `<button class="small ${cls || ''}" data-co="${act}">${label}</button>`;
+  return optGrp('Your day')
+    + optRow("📅 Today's activities", 'Add classes, errands or anything else happening today. The coach plans around them.', b('acts', 'Edit'))
+    + optRow('✏️ Change a day', 'Different study hours, a start time, a target or busy blocks for one date.', b('day', 'Change today'))
+    + optRow('🏖 Day off today', off ? 'Today is a day off. Undo it to plan today again.' : 'Skip today. The plan moves ahead and your streak stays safe.', b('dayoff', off ? '↩ Undo day off' : 'Take a day off'))
+    + optRow('🗓 Your calendar', 'Bring in busy times from Apple Calendar (or any .ics file). The coach never plans over them.', b('cal', 'Open'))
+    + optRow('📲 Sessions in your calendar', 'Download the next 4 weeks as a calendar file with a reminder 10 minutes before each session.', b('ics', 'Download .ics'))
+    + optGrp('Coach')
+    + optRow('🤖 Ask your coach', aiReady() ? 'Ask anything about your plan, like "how do I catch up this week?". The AI sees your subjects, deadlines and last 7 days.' : 'Optional: add your free Gemini key (More → AI helper) to ask questions about your plan.', b('ask', aiReady() ? 'Ask' : 'Set up AI'))
+    + optRow('⏸ Turn the coach off', 'Course plans come back. The coach keeps its settings for next time.', b('off', 'Turn off'));
+}
+function coachIntro(){
+  return `<div class="co-card co-intro"><h3 style="margin:0 0 6px">One plan for all your courses, inside the time you really have</h3>
+    <ul>
+      <li><b>Fits your real day:</b> college, classes, meals and your calendar are blocked out, and a day never gets more than its free time. Nothing piles up.</li>
+      <li><b>Deadlines first:</b> each subject gets the share of every day it needs to finish on time, the rest is shared by priority, and no subject goes past its daily limit.</li>
+      <li><b>Sessions that make sense:</b> subjects take turns, the hardest goes first while you are fresh, long lectures are cut into equal parts and short videos are grouped. Breaks are built in.</li>
+      <li><b>A coach every day:</b> what to start now, what you missed, how yesterday went, and a warning with one-click fixes when a deadline is in danger.</li>
+    </ul>
+    <div class="row"><button class="primary" data-co="setup">🧭 Set up my coach (2 minutes)</button></div></div>`;
+}
+function pgCoach(){
+  if(!coachOn()) return pgHead('🧭 Coach', 'Your study coach plans every course together, around your real day.') + coachIntro();
+  const t = coachToday(), f = coachFuture();
+  return pgHead('🧭 Coach', 'One plan for all your courses, inside the time you really have. It updates by itself when you miss something.')
+    + `<div class="co-bar"><button class="small primary" data-co="setup">⚙ Coach settings</button><button class="small" data-co="week">📋 Week timetable</button><button class="small" data-co="replan" title="Plan the rest of today again from now">↻ Re-plan today</button></div>`
+    + coachMsgHtml(coachMsgs(t, f).slice(0, 6), true) + coachEnergyRow() + coachTodayHtml(t) + coachSubjHtml(t, f) + coachPeekHtml() + coachToolsHtml();
+}
+function coachHomeCard(){
+  if(!coachOn()) return '';
+  const t = coachToday(), ss = [...(t.early || []), ...t.sessions], now = nowMin(), done = ss.filter(s => (t.early || []).includes(s) || coachDone(s)), next = t.sessions.find(s => !coachDone(s) && s.b > now);
+  const tot = ss.reduce((a, s) => a + s.len, 0), dn = done.reduce((a, s) => a + s.len, 0);
+  const m = coachMsgs(t, coachFuture()).find(x => !x.btns.some(([, a]) => /^go:|^five$/.test(a)));
+  return `<div class="co-card co-home"><div class="co-h"><b>🧭 Today with your coach</b><span class="muted">${ss.length ? `${done.length} of ${ss.length} sessions · ${fmtDur(dn)} of ${fmtDur(tot)}` : ''}</span><button class="small" data-co="page">Open Coach</button></div>
+    ${ss.length ? `<div class="bar" style="margin:2px 0 8px"><i style="width:${tot ? Math.round(dn / tot * 100) : 0}%"></i></div>` : ''}
+    ${next ? `<div class="co-next"><div class="co-w"><span class="muted" style="font-size:12px">${next.a <= now ? 'Now' : 'Next'} · ${fmtClock(next.a)} – ${fmtClock(next.b)}</span><b>${esc(coachSessName(next))}</b><span class="u">${esc(shortText(coachSessWhat(next), 110))}</span></div><div class="row"><button class="primary" data-co="go:${next.id}">▶ Start</button><button class="small" data-co="five" title="Start the easiest session. You can stop after 5 minutes">⏱ Just 5 minutes</button></div></div>` : ''}
+    ${m ? `<div class="tip"><span>${m.icon}</span><div>${m.html}</div>${m.btns.length ? `<div class="tip-b">${m.btns.map(([l, a]) => `<button class="small" data-co="${esc(a)}">${esc(l)}</button>`).join('')}</div>` : ''}</div>` : ''}</div>`;
+}
+function coachPromo(){
+  if(coachOn() || !store.videos.length || store.settings.coachPromo === 'hide') return '';
+  return `<div class="notice co-promo"><div>🧭 <b>New: your study coach.</b> It plans all your courses together around your real day (college, meals, deadlines), keeps every day doable and moves missed work forward without piling it up.</div><div class="row"><button class="small" data-co="promo-hide">Hide</button><button class="small primary" data-co="setup">Set up my coach</button></div></div>`;
+}
+
+// ---- starting a session ----
+function coachGo(id){
+  const t = coachToday(), s = t.sessions.find(x => x.id === id); if(!s){ toast('That session changed. Here is the new plan'); return render(); }
+  if(s.rev) return showPage('review');
+  if(s.prac) return coachPracModal(s);
+  const u = s.units.find(x => !coachUnitDone(x)) || s.units[0];
+  const v = u && store.videos.find(x => x.id === u.vid), c = v && chapters(v).find(x => String(x.key) === String(u.key));
+  if(!c){ toast('That lecture is gone. Re-planning today'); coachToday(true); return render(); }
+  const r = Math.floor(reachOf(v, c)), from = r > u.from && r < u.to - 5 ? r : u.from;
+  goSlice(v, c.idx, from, u.cut ? u.to : null, s.units.length === 1);
+}
+function coachFive(){
+  const t = coachToday(), pend = t.sessions.filter(x => !coachDone(x) && !x.prac && !x.rev && x.units.length);
+  if(!pend.length){ toast("Nothing left in today's plan. Pick any lecture you like!"); return; }
+  const diff = s => { const us = s.units.map(u => { const v = store.videos.find(x => x.id === u.vid); return v ? diffAt(v, u.key).s : 3; }); return us.reduce((a, b) => a + b, 0) / us.length; };
+  const s = pend.slice().sort((a, b) => diff(a) - diff(b) || a.a - b.a)[0];   // the easiest session: starting is the hard part
+  withStudyCheck(() => { coachGo(s.id); five = {left: 300, shown: 300}; drawFive(); toast("⏱ Just 5 minutes. You're allowed to stop after that!"); });
+}
+function coachPracModal(s){
+  const mins = Math.max(5, Math.round(s.len / 60));
+  openModal(`<h2>✍️ Practice · ${esc(coTitle(s.s))}</h2><p>${coMin(mins)} to work on today's lectures without the video: solve problems, redo the examples without looking, or explain the main ideas in your own words.</p>
+    <div class="actions"><button onclick="closeModal()">Later</button><button id="coPracT">🍅 Start a ${mins}-minute timer</button><button class="primary" id="coPracD">✓ I did it</button></div>`);
+  $('#coPracT').onclick = () => { closeModal(); startFocus(mins, Math.max(5, coachCfg().brk || 5)); };
+  $('#coPracD').onclick = () => { closeModal(); coachMarkToggle(s.id, true); };
+}
+function coachMarkToggle(id, on){
+  const t = coachToday(), s = t.sessions.find(x => x.id === id); if(!s || !(s.prac || s.rev)) return;
+  const m = t.marks || (t.marks = {}), sd = statDay(); on = on == null ? !m[id] : on;
+  if(!!m[id] === on) return;
+  // ticked practice and review count as study time, like the practice on a course plan
+  if(on){ m[id] = true; sd.x = (sd.x || 0) + s.len; if(s.prac){ sd.p = sd.p || {}; sd.p[s.s] = (sd.p[s.s] || 0) + s.len; } }
+  else { delete m[id]; sd.x = Math.max(0, (sd.x || 0) - s.len); if(s.prac && sd.p) sd.p[s.s] = Math.max(0, (sd.p[s.s] || 0) - s.len); }
+  save(); render(); toast(on ? '✓ Ticked off. Nice work' : 'Unticked');
+}
+
+// ---- ⚙ setting up the coach ----
+function coachWithDraft(dr, fn){   // try settings out without saving them (for the preview and the fix options)
+  const oc = store.settings.cal, oo = store.settings.coach;
+  if(dr.cal) store.settings.cal = Object.assign({}, oc, dr.cal);
+  if(dr.co) store.settings.coach = dr.co;
+  coSlotMemo = null; if(calMemo) calMemo.free = new Map();
+  try{ return fn(); }
+  finally{ store.settings.cal = oc; store.settings.coach = oo; coSlotMemo = null; if(calMemo) calMemo.free = new Map(); }
+}
+function coachSetup(opts){
+  opts = opts || {};
+  const first = !store.settings.coach, cfg = coachCfg(), c = calBase(), g = store.settings.goal || 60;
+  const owners = coachOwners().filter(o => { const p = ownerProgress(o); return p.done < p.total; });
+  if(!owners.length){ toast('Add a lecture or a playlist first'); return; }
+  const days0 = first ? (g >= 90 ? [Math.round(g * 0.6 / 15) * 15, g, g, g, g, g, g] : [120, 180, 180, 180, 180, 180, 240]) : cfg.days;
+  const meals = ['Breakfast', 'Lunch', 'Dinner'].map((t, i) => Object.assign({t, a: [480, 780, 1230][i], b: [510, 840, 1290][i], on: i > 0}, (c.meals || []).find(m => m.t === t) || {}));
+  let rules = (c.rules || []).map(r => ({t: r.t, d: (r.d || []).slice(), a: r.a, b: r.b}));
+  const tIn = (id, m, cls) => `<input type="time" step="300" ${id ? `id="${id}"` : ''} class="${cls || ''}" value="${m == null ? '' : clockOut(m)}">`;
+  const wk = (sel, cls) => `<span class="co-wk">${CO_WEEK.map(d => `<label class="co-tg" title="${DAYS[d]}"><input type="checkbox" class="${cls}" value="${d}" ${sel.includes(d) ? 'checked' : ''}><span>${DAYS[d].slice(0, 2)}</span></label>`).join('')}</span>`;
+  const sel = (id, list, v, cls) => `<select ${id ? `id="${id}"` : ''} class="${cls || ''}">${list.map(([x, l]) => `<option value="${x}" ${String(x) === String(v) ? 'selected' : ''}>${l}</option>`).join('')}</select>`;
+  const ruleRow = (r, i) => `<div class="co-rule" data-ri="${i}"><input class="r-t" value="${esc(r.t)}" placeholder="What? (e.g. College)" maxlength="40">${wk(r.d, 'r-d')}<span class="co-ft">${tIn('', r.a, 'r-a')}<span class="muted">to</span>${tIn('', r.b, 'r-b')}</span><button class="small" data-rdel="${i}" title="Remove">✕</button></div>`;
+  const subRow = o => {
+    const key = ownerKey(o), s = coachSub(cfg, o), p = o.plan, pr = ownerProgress(o);
+    if(first && p){ if(p.mode === 'date' && p.date >= dayKey()) s.due = p.date; if(p.practice) s.prac = p.practice; if(p.days && p.days.length) s.days = p.days.slice(); if(p.order) s.order = p.order; }
+    return `<div class="co-subj" data-sk="${esc(key)}" id="cs-${esc(key.replace(/[^\w-]/g, '_'))}">
+      <div class="co-subj-h"><label class="chk"><input type="checkbox" class="s-on" ${s.on ? 'checked' : ''}> <b>${o.order ? '📚' : '🎬'} ${esc(o.title)}</b></label><span class="muted">${fmtDur(pr.left)} of video left</span></div>
+      <div class="co-grid">
+        <label>Priority${sel('', [[3, 'High'], [2, 'Normal'], [1, 'Low']], s.prio, 's-prio')}</label>
+        <label>Deadline <span class="muted">(optional)</span><input type="date" class="s-due" value="${s.due}"></label>
+        <label>Max a day <span class="muted">(minutes)</span><input type="number" class="s-cap" min="0" max="600" step="5" value="${s.cap || ''}" placeholder="no limit"></label>
+        <label>1 h of video takes me${sel('', CO_PACES, s.pace, 's-pace')}</label>
+        <label>Practice a day <span class="muted">(minutes)</span><input type="number" class="s-prac" min="0" max="240" step="5" value="${s.prac || ''}" placeholder="0"></label>
+        <label>Order${sel('', ORDERS, s.order, 's-order')}</label>
+      </div>
+      <div class="co-subj-d"><span class="muted">Study it on</span>${wk(s.days, 's-day')}</div></div>`;
+  };
+  openModal(`<h2>🧭 ${first ? 'Set up your coach' : 'Coach settings'}</h2>
+    <p class="muted" style="margin:0">Tell me how your week looks. I'll plan every course together inside the time you really have, and keep the plan updated as you go.</p>
+    <div class="co-sec"><h3>1 · Your day</h3>
+      <div class="co-grid"><label>Earliest study time${tIn('coFrom', c.from)}</label><label>Latest study time${tIn('coTo', c.to)}</label><label>I like to start at${tIn('coPref', cfg.pref != null ? cfg.pref : Math.max(c.from, Math.min(420, (c.to < c.from ? c.to + 1440 : c.to) - 60)))}</label></div>
+      <div class="co-meals">${meals.map(m => `<div class="co-meal" data-t="${m.t}"><label class="chk"><input type="checkbox" ${m.on ? 'checked' : ''}> ${['🥣', '🍛', '🍽'][['Breakfast', 'Lunch', 'Dinner'].indexOf(m.t)]} ${m.t}</label><span class="co-ft">${tIn('', m.a, 'm-a')}<span class="muted">to</span>${tIn('', m.b, 'm-b')}</span></div>`).join('')}</div></div>
+    <div class="co-sec"><h3>2 · Fixed commitments</h3><p class="hint" style="margin-top:0">College, classes, coaching, work, gym: anything that repeats every week. I never plan study over them (plus 10 minutes on each side).</p>
+      <div id="coRules"></div>
+      <div class="row" style="gap:6px;margin-top:6px"><button class="small" id="coAddRule">+ Add</button><span class="muted" style="font-size:12px">Quick add:</span><button class="small" data-preset="college">🏫 College 9–5</button><button class="small" data-preset="online">💻 Online classes 2 h</button><button class="small" data-preset="gym">🏋️ Gym 1 h</button></div></div>
+    <div class="co-sec"><h3>3 · How much to study each day</h3><p class="hint" style="margin-top:0">In hours, including pausing and notes (your pace below). 0 = rest day. Under each day: the free time it really has.</p>
+      <div class="co-days7">${CO_WEEK.map(d => `<div class="co-dd"><b>${DAYS[d]}</b><input type="number" min="0" max="16" step="0.25" id="coD${d}" value="${+(days0[d] / 60).toFixed(2)}"><small class="muted" id="coF${d}"></small></div>`).join('')}</div>
+      <div class="row" style="gap:6px;margin-top:8px;font-size:13px">Quick: Mon–Fri <input type="number" id="coQW" min="0" max="16" step="0.25" style="width:70px" placeholder="h"> h · Sat–Sun <input type="number" id="coQE" min="0" max="16" step="0.25" style="width:70px" placeholder="h"> h <button class="small" id="coQ">Fill</button></div></div>
+    <div class="co-sec"><h3>4 · Your subjects</h3><p class="hint" style="margin-top:0">A deadline makes sure a subject gets enough time every day to finish on time. "Max a day" stops one subject from taking over (like at most 2 h of maths).</p>${owners.map(subRow).join('')}</div>
+    <div class="co-sec"><h3>5 · Session style</h3>
+      <div class="co-grid">
+        <label>Focus block${sel('coBlock', [25, 30, 40, 45, 50, 60, 75, 90].map(x => [x, x + ' min']), cfg.block)}</label>
+        <label>Short break${sel('coBrk', [0, 5, 10, 15, 20].map(x => [x, x ? x + ' min' : 'none']), cfg.brk)}</label>
+        <label>Long break${sel('coLong', [15, 20, 30, 45, 60].map(x => [x, x + ' min']), cfg.longBrk)}</label>
+        <label>Long break after${sel('coEvery', [[0, 'never'], [2, '2 blocks'], [3, '3 blocks'], [4, '4 blocks']], cfg.longEvery)}</label>
+        <label>Reviews &amp; flashcards a day${sel('coRev', [0, 10, 15, 20, 30].map(x => [x, x ? 'up to ' + x + ' min' : 'none']), cfg.review)}</label>
+        <label>Keep chapters whole up to${sel('coWhole', [45, 60, 90, 120, 180].map(x => [x, coMin(x)]), cfg.whole)}</label>
+      </div>
+      <label class="chk" style="margin-top:10px"><input type="checkbox" id="coHard" ${cfg.hardFirst ? 'checked' : ''}> Hardest subject first, while I'm fresh</label></div>
+    <div class="co-sec co-prevsec"><h3>Preview</h3><div id="coPrev" class="muted">Working it out…</div></div>
+    <div class="actions">${coachOn() ? '<button class="danger" id="coOff">Turn coach off</button>' : ''}<button onclick="closeModal()">Cancel</button><button class="primary" id="coSave">${coachOn() ? 'Save and re-plan' : 'Save and make my plan'}</button></div>`, true);
+  const M = $('#modal');
+  const readRules = () => [...M.querySelectorAll('.co-rule')].map(el => ({t: el.querySelector('.r-t').value.trim().slice(0, 40) || 'Busy', d: [...el.querySelectorAll('.r-d:checked')].map(x => +x.value), a: clockIn(el.querySelector('.r-a').value), b: clockIn(el.querySelector('.r-b').value)}));
+  const drawRules = () => {
+    $('#coRules').innerHTML = rules.length ? rules.map(ruleRow).join('') : '<p class="muted" style="margin:4px 0;font-size:13px">Nothing yet. Add college or classes if you have them.</p>';
+    $('#coRules').querySelectorAll('[data-rdel]').forEach(b => b.onclick = () => { rules = readRules(); rules.splice(+b.dataset.rdel, 1); drawRules(); later(); });
+    $('#coRules').querySelectorAll('input').forEach(x => { x.addEventListener('input', later); x.addEventListener('change', later); });
+  };
+  const read = () => {
+    const tm = (id, d) => { const m = clockIn($(id).value); return m == null ? d : m; };
+    const from = tm('#coFrom', c.from), to = tm('#coTo', c.to), subjects = Object.assign({}, cfg.subjects);
+    M.querySelectorAll('.co-subj').forEach(el => {
+      const q = s => el.querySelector(s);
+      subjects[el.dataset.sk] = {on: q('.s-on').checked, prio: +q('.s-prio').value, due: q('.s-due').value || '', cap: Math.max(0, Math.round(+q('.s-cap').value || 0)), pace: +q('.s-pace').value || 1.5,
+        prac: Math.max(0, Math.round(+q('.s-prac').value || 0)), order: q('.s-order').value, days: [...el.querySelectorAll('.s-day:checked')].map(x => +x.value)};
+    });
+    return {cal: {from, to, rules: readRules().filter(r => r.d.length && r.a != null && r.b != null && r.b > r.a),
+        meals: [...M.querySelectorAll('.co-meal')].map(el => ({t: el.dataset.t, on: el.querySelector('input[type=checkbox]').checked, a: clockIn(el.querySelector('.m-a').value) ?? 0, b: clockIn(el.querySelector('.m-b').value) ?? 0})).filter(m => m.b > m.a || !m.on)},
+      co: {on: true, v: 1, days: [0, 1, 2, 3, 4, 5, 6].map(d => Math.round(Math.max(0, Math.min(16, +$('#coD' + d).value || 0)) * 12) * 5), pref: tm('#coPref', from),
+        block: +$('#coBlock').value, brk: +$('#coBrk').value, longBrk: +$('#coLong').value, longEvery: +$('#coEvery').value, review: +$('#coRev').value, whole: +$('#coWhole').value, hardFirst: $('#coHard').checked, subjects}};
+  };
+  const drawPrev = () => {
+    if(!M.isConnected || !$('#coPrev')) return;
+    const dr = read();
+    const html = coachWithDraft(dr, () => {
+      const cf = coachCfg(dr.co);
+      for(const d of [0, 1, 2, 3, 4, 5, 6]){
+        const k = coAdd(dayKey(), ((d - parseDay(dayKey()).getDay() + 7) % 7) || 7), fr = coachUsable(freeSlots(k, 0), cf) / 60, tg = cf.days[d], el = $('#coF' + d);
+        if(el){ el.textContent = 'free ' + coMin(fr); el.classList.toggle('co-bad', tg > fr + 10); el.title = tg > fr + 10 ? 'Your target is more than the free time on this day. I will plan only what fits.' : ''; }
+      }
+      const r = coachSim(cf, {start: dayKey(), now: true}), first7 = r.days.slice(0, 7), sum7 = first7.reduce((a, d) => a + d.sessions.reduce((x, s) => x + s.len, 0), 0);
+      const nd = r.days.find(d => d.sessions.length);
+      const rows = r.subs.map(s => {
+        const late = s.sub.due && s.total && (!s.finish || s.finish > s.sub.due);
+        const wk = first7.reduce((a, d) => a + d.sessions.filter(x => x.s === s).reduce((y, x) => y + x.len, 0), 0);
+        return `<tr><td>${esc(s.o.title)}</td><td class="t">${s.total ? coMin(wk / 60) : '–'}</td><td class="t">${s.total ? (s.finish ? fmtDay(parseDay(s.finish)) : 'over a year') : 'done'}</td><td class="t">${s.sub.due ? fmtDay(parseDay(s.sub.due)) : '–'}</td><td>${!s.total ? '✅' : !s.sub.due ? '' : late ? '<span class="co-bad">⚠️ late</span>' : '<span class="co-ok">✅ on time</span>'}</td></tr>`;
+      }).join('');
+      return `<div style="color:var(--text)">${nd ? `First day: <b>${nd.k === dayKey() ? 'today' : DAYS[nd.d.getDay()] + ' ' + fmtDay(nd.d)}</b>, ${nd.sessions.length} session${nd.sessions.length > 1 ? 's' : ''} from <b>${fmtClock(nd.sessions[0].a)}</b> (${fmtDur(nd.sessions.reduce((a, s) => a + s.len, 0))}). ` : 'Nothing fits yet: check your hours and targets. '}Next 7 days: <b>${fmtDur(sum7)}</b> of study.</div>
+        ${rows ? `<table class="plan-table"><tr><th>Subject</th><th>Next 7 days</th><th>Finishes</th><th>Deadline</th><th></th></tr>${rows}</table>` : '<p>Tick at least one subject.</p>'}`;
+    });
+    $('#coPrev').innerHTML = html;
+  };
+  let tmr = 0; const later = () => { clearTimeout(tmr); tmr = setTimeout(drawPrev, 300); };
+  drawRules();
+  M.querySelectorAll('input, select').forEach(x => { x.addEventListener('input', later); x.addEventListener('change', later); });
+  $('#coAddRule').onclick = () => { rules = readRules(); rules.push({t: '', d: [1, 2, 3, 4, 5], a: 540, b: 1020}); drawRules(); later(); };
+  M.querySelectorAll('[data-preset]').forEach(b => b.onclick = () => {
+    rules = readRules();
+    rules.push({college: {t: 'College', d: [1, 2, 3, 4, 5], a: 540, b: 1020}, online: {t: 'Online classes', d: [1, 2, 3, 4, 5, 6], a: 1080, b: 1200}, gym: {t: 'Gym', d: [1, 3, 5], a: 390, b: 450}}[b.dataset.preset]);
+    drawRules(); later(); toast('Added. Change the days and times to match yours');
+  });
+  $('#coQ').onclick = () => { const w = $('#coQW').value, e = $('#coQE').value; if(w !== '') [1, 2, 3, 4, 5].forEach(d => { $('#coD' + d).value = w; }); if(e !== '') [6, 0].forEach(d => { $('#coD' + d).value = e; }); later(); };
+  if(opts.focus){ const el = document.getElementById('cs-' + opts.focus.replace(/[^\w-]/g, '_')); if(el) setTimeout(() => { el.scrollIntoView({block: 'center'}); el.classList.add('co-flash'); }, 60); }
+  if($('#coOff')) $('#coOff').onclick = () => { closeModal(); coachAct('off'); };
+  $('#coSave').onclick = () => {
+    const dr = read();
+    if(!Object.values(dr.co.subjects).some(s => s.on !== false)){ toast('Tick at least one subject'); return; }
+    if(dr.co.days.every(x => !x)){ toast('Give at least one day some study time'); return; }
+    if(dr.cal.to === dr.cal.from){ toast('Your earliest and latest study times are the same'); return; }
+    store.settings.cal = Object.assign({}, store.settings.cal, dr.cal);
+    store.settings.coach = dr.co;
+    coSlotMemo = null; coFutMemo = null; calBump(); save(); closeModal();
+    view = 'coach'; render(); window.scrollTo(0, 0);
+    toast(first ? '🧭 Your coach made your plan. Today is right here' : '🧭 Saved. Your plan is updated');
+  };
+  setTimeout(drawPrev, 30);
+}
+
+// ---- 🛠 a subject that is behind: real options, each worked out ----
+function coachFixModal(key){
+  const o = findOwner(key); if(!o) return;
+  const base = store.settings.coach, sub0 = coachSub(coachCfg(), o);
+  const finishWith = co => coachWithDraft({co}, () => { const r = coachSim(coachCfg(co), {start: dayKey(), now: true}); const s = r.subs.find(x => x.key === key); return {s, late: r.subs.filter(x => x.sub.due && x.total && (!x.finish || x.finish > x.sub.due)).map(x => x.key)}; });
+  const withSub = patch => { const co = JSON.parse(JSON.stringify(base)); co.subjects = co.subjects || {}; co.subjects[key] = Object.assign({}, sub0, co.subjects[key], patch); return co; };
+  const now0 = finishWith(base), fin0 = now0.s && now0.s.finish;
+  openModal(`<h2>🛠 ${esc(o.title)}</h2><p class="muted" style="margin:0">Deadline <b>${fmtDay(parseDay(sub0.due))}</b>. At this pace it finishes <b>${fin0 ? fmtDay(parseDay(fin0)) : 'more than a year from now'}</b>. Here is what would fix it:</p>
+    <div id="coFix" style="margin-top:10px"><p class="muted">Working out your options…</p></div><div class="actions"><button onclick="closeModal()">Close</button></div>`);
+  setTimeout(() => {
+    const opts = [], ok = r => r.s && r.s.finish && r.s.finish <= sub0.due;
+    const others = r => r.late.filter(k => k !== key && !now0.late.includes(k)).map(k => coTitle(k));
+    if(sub0.prio < 3){ const co = withSub({prio: 3}), r = finishWith(co); opts.push({t: 'Make it <b>High</b> priority', r, co}); }
+    if(sub0.days.length < 7){ const co = withSub({days: [0, 1, 2, 3, 4, 5, 6]}), r = finishWith(co); opts.push({t: 'Study it <b>every day</b>', r, co}); }
+    if(sub0.cap){ for(const c of [30, 60, 90, 120, 180, 240].map(x => sub0.cap + x).filter(x => x <= 600)){ const co = withSub({cap: c}), r = finishWith(co); if(ok(r)){ opts.push({t: `Raise its daily limit to <b>${coMin(c)}</b>`, r, co}); break; } } }
+    for(const add of [15, 30, 45, 60, 90, 120]){
+      const co = JSON.parse(JSON.stringify(base)); co.days = co.days.map(x => x ? Math.min(960, x + add) : 0);
+      const r = finishWith(co); if(ok(r)){ opts.push({t: `Study <b>${coMin(add)} more</b> on every study day`, r, co}); break; }
+    }
+    if(fin0){ const co = withSub({due: fin0}); opts.push({t: `Move the deadline to <b>${fmtDay(parseDay(fin0))}</b>`, r: {s: {finish: fin0}, late: now0.late.filter(k => k !== key)}, co, sure: true}); }
+    $('#coFix').innerHTML = opts.length ? opts.map((x, i) => { const good = x.sure || ok(x.r), oth = x.sure ? [] : others(x.r);
+      return `<div class="opt"><div class="opt-t"><b>${x.t}</b><span class="muted">${good ? '✅ finishes ' + fmtDay(parseDay(x.r.s.finish)) + ', on time' : x.r.s && x.r.s.finish ? '⚠️ finishes ' + fmtDay(parseDay(x.r.s.finish)) + ': better, still late' : '⚠️ still late'}${oth.length ? ` · makes ${esc(oth.join(', '))} late` : ''}</span></div><div class="opt-b"><button class="small ${good && !oth.length ? 'primary' : ''}" data-fx="${i}">Apply</button></div></div>`; }).join('')
+      : '<p>Nothing simple fixes it. Try a later deadline or more study time in ⚙ Coach settings.</p>';
+    $('#coFix').querySelectorAll('[data-fx]').forEach(b => b.onclick = () => { store.settings.coach = opts[+b.dataset.fx].co; coFutMemo = null; save(); closeModal(); render(); toast('🛠 Done. Your plan is updated'); });
+  }, 30);
+}
+
+// ---- 📋 the week, every session with its clock time ----
+function coachWeek(w){
+  w = Math.max(0, Math.min(7, w || 0));
+  const days = coachDays(w * 7 + 7).slice(w * 7), cfg = coachCfg(), tot = new Map(), csv = [['Date', 'Day', 'Start', 'End', 'Subject', 'What to study', 'Video', 'Study time']];
+  const q = s => '"' + String(s).replace(/"/g, '""') + '"';
+  let wv = 0, ws = 0;
+  for(const d of days){
+    d.rows = [];
+    const busy = busyOn(d.k).filter(e => !e.all);
+    d.sessions.forEach((s, j) => {
+      const sub = s.rev ? 'Review' : coTitle(s.s), vid = coVideo(s);
+      d.rows.push({s, sub, what: s.rev || s.prac ? coachSessWhat(s) : s.units.map(coachUnitLabel).join(' + '), vid, real: s.len});
+      const t = tot.get(s.rev ? 'rev' : s.s) || {v: 0, s: 0}; t.v += vid; t.s += s.len; tot.set(s.rev ? 'rev' : s.s, t); wv += vid; ws += s.len;
+      csv.push([d.k, DAYS[d.d.getDay()], fmtClock(s.a), fmtClock(s.b), (s.prac ? 'Practice · ' : '') + sub, s.rev || s.prac ? coachSessWhat(s) : s.units.map(coachUnitLabel).join(' + '), vid ? fmt(vid) : '', fmt(s.len)]);
+      const nx = d.sessions[j + 1];
+      if(nx && nx.a > s.b){
+        const names = [...new Set(busy.filter(e => e.a < nx.a && e.b > s.b).map(e => coBusyIcon(e) + ' ' + e.t))], g = nx.a - s.b;
+        d.rows.push({gap: 1, a: s.b, b: nx.a, what: names.length ? names.join(' · ') : g <= cfg.brk + 3 ? '☕ Break' : g <= cfg.longBrk + 5 ? '🚶 Long break' : '🕊 Free time'});
+      }
+    });
+    d.ds = d.sessions.reduce((a, s) => a + s.len, 0); d.dv = d.sessions.reduce((a, s) => a + coVideo(s), 0);
+  }
+  const mins = n => coMin(n);
+  const table = n => {
+    let h = `<table class="plan-table"><tr><th>Time</th>${n === 3 ? '<th>Subject</th>' : ''}<th>What to study</th><th>Video</th><th>Study time</th></tr>`;
+    for(const d of days){
+      h += `<tr class="wk"><td colspan="${n}">${DAYS[d.d.getDay()]}, ${fmtDay(d.d)}${d.today ? ' (today)' : ''} <span class="wkt">· ${d.off === 'off' ? 'day off' : d.off === 'rest' ? 'rest day' : 'target ' + coMin(d.target / 60)}</span> <button class="small wk-ed" data-ed="${d.k}" title="Change this day">✏️</button></td><td class="t">${d.dv ? fmt(d.dv) : ''}</td><td class="t">${d.ds ? fmt(d.ds) : ''}</td></tr>`;
+      if(!d.rows.length) h += `<tr class="off"><td colspan="${n + 2}">${d.off === 'off' ? '🏖 Day off' : d.off === 'rest' ? '😌 Rest day' : 'Nothing planned'}</td></tr>`;
+      for(const r of d.rows){
+        if(r.gap){ h += `<tr class="brk"><td class="wk-time">${fmtClock(r.a)} – ${fmtClock(r.b)}</td><td colspan="${n + 1}">${esc(r.what)} · ${mins(r.b - r.a)}</td></tr>`; continue; }
+        const name = (r.s.prac ? '✍️ ' : r.s.rev ? '🔁 ' : '') + r.sub;
+        h += `<tr><td class="wk-time">${fmtClock(r.s.a)} – ${fmtClock(r.s.b)}</td>${n === 3 ? `<td>${esc(name)}</td><td>${esc(r.what)}</td>` : `<td><div class="wk-s">${esc(name)}</div>${esc(r.what)}</td>`}<td class="t">${r.vid ? fmt(r.vid) : '–'}</td><td class="t">${fmt(r.real)}</td></tr>`;
+      }
+    }
+    return h + `<tr class="wk"><td colspan="${n}">Week total</td><td class="t">${fmt(wv)}</td><td class="t">${fmt(ws)}</td></tr></table>`;
+  };
+  const sum = [...tot].map(([k, t]) => `<tr><td>${k === 'rev' ? '🔁 Review & flashcards' : esc(coTitle(k))}</td><td class="t">${t.v ? fmt(t.v) : '–'}</td><td class="t">${fmt(t.s)}</td><td class="t">${ws ? Math.round(t.s / ws * 100) : 0}%</td></tr>`).join('');
+  openModal(`<h2>📋 Week timetable</h2>
+    <div class="row" style="justify-content:space-between;margin-top:6px"><b>${fmtDay(days[0].d)} – ${fmtDay(days[6].d)}</b><div class="row"><button class="small" id="cwPrev" ${w ? '' : 'disabled'}>◀ Earlier</button><button class="small" id="cwNext" ${w < 7 ? '' : 'disabled'}>Later ▶</button><button class="small" id="cwCsv">⬇️ CSV</button><button class="small" id="cwPrint">🖨 Print</button><button class="small" id="cwIcs">📲 Calendar</button></div></div>
+    <div id="cwBody" class="wk-wrap"><div class="wk-d">${table(3)}</div><div class="wk-m">${table(2)}</div>
+      ${sum ? `<table class="plan-table wk-sum"><tr><th>Subject</th><th>Video</th><th>Study time</th><th>Share</th></tr>${sum}<tr class="wk"><td>Total</td><td class="t">${fmt(wv)}</td><td class="t">${fmt(ws)}</td><td class="t">100%</td></tr></table>` : ''}</div>
+    <div class="hint">Study time = video time × your pace for each subject (pausing and notes), plus practice. Future days update by themselves as you study or miss sessions.</div>
+    <div class="actions"><button data-co="setup">⚙ Coach settings</button><button class="primary" onclick="closeModal()">Done</button></div>`, true);
+  $('#cwBody').querySelectorAll('[data-ed]').forEach(b => b.onclick = () => dayModal(b.dataset.ed, () => coachWeek(w)));
+  $('#cwPrev').onclick = () => coachWeek(w - 1); $('#cwNext').onclick = () => coachWeek(w + 1);
+  $('#cwCsv').onclick = () => { dlFile('chapterbox-coach-week.csv', csv.map(r => r.map(q).join(',')).join('\n') + '\n', 'text/csv'); toast('⬇️ Week timetable downloaded'); };
+  $('#cwIcs').onclick = () => coachAct('ics');
+  $('#cwPrint').onclick = () => {
+    const win = window.open('', '_blank'); if(!win){ toast('Allow pop-ups to print'); return; }
+    win.document.write('<title>ChapterBox week timetable</title><style>body{font:13px system-ui,sans-serif;margin:24px}table{border-collapse:collapse;width:100%;margin-bottom:18px}td,th{border:1px solid #999;padding:4px 7px;text-align:left;vertical-align:top}tr.wk td{background:#eee;font-weight:700}tr.brk td{color:#666;font-size:11px}.t,.wk-time{white-space:nowrap}.wkt{font-weight:400}.wk-m{display:none}.wk-ed{display:none}</style><h2>Week timetable · ' + fmtDay(days[0].d) + ' – ' + fmtDay(days[6].d) + '</h2>' + $('#cwBody').innerHTML);
+    win.document.close(); win.focus(); win.print();
+  };
+}
+
+// ---- 📲 calendar file: the coach's sessions for the next 4 weeks (the live calendar link uses this too) ----
+function coachIcsBuild(alarm){
+  const days = coachDays(28), stamp = utcStamp(new Date()), seq = Math.max(1, Math.floor((Date.now() - Date.UTC(2026, 0, 1)) / 6e4)), core = [], now = nowMin();
+  const L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//ChapterBox//Study coach//EN', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', 'X-WR-CALNAME:ChapterBox study', 'REFRESH-INTERVAL;VALUE=DURATION:PT1H', 'X-PUBLISHED-TTL:PT1H'];
+  let n = 0, nd = 0;
+  for(const day of days){
+    let any = false;
+    day.sessions.forEach((s, i) => {
+      if(day.today && (coachDone(s) || s.b <= now)) return;
+      const d = day.d, title = s.rev ? '🔁 Review & flashcards' : (s.prac ? '✍️ Practice: ' : '📚 ') + coTitle(s.s);
+      const desc = (s.rev || s.prac ? coachSessWhat(s) : s.units.map(u => '• ' + coachUnitLabel(u)).join('\n')) + '\n\nOpen ChapterBox: ' + APP_URL;
+      const ev = [`UID:chapterbox-coach-${day.k}-${i + 1}@chapterbox`, `DTSTART:${calStamp(new Date(d.getFullYear(), d.getMonth(), d.getDate(), 0, s.a))}`, `DTEND:${calStamp(new Date(d.getFullYear(), d.getMonth(), d.getDate(), 0, s.b))}`, `SUMMARY:${icsEsc(title)}`, `DESCRIPTION:${icsEsc(desc)}`, `URL:${APP_URL}`];
+      core.push(ev.join('|'));
+      L.push('BEGIN:VEVENT', ev[0], `DTSTAMP:${stamp}`, `LAST-MODIFIED:${stamp}`, `SEQUENCE:${seq}`, ...ev.slice(1));
+      if(alarm) L.push('BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:Study time', 'TRIGGER:-PT10M', 'END:VALARM');
+      L.push('END:VEVENT'); n++; any = true;
+    });
+    if(any) nd++;
+  }
+  L.push('END:VCALENDAR');
+  return {text: L.map(icsFold).join('\r\n') + '\r\n', n, days: nd, sig: hashStr(core.join('\n'))};
+}
+
+// ---- 🤖 ask your coach (optional, your own Gemini key) ----
+function coachAIPrompt(question){
+  const cfg = coachCfg(), t = coachToday(), f = coachFuture(), st = coachStatus(t, f), c = calBase(), hist = coachRun().hist || {}, L = [];
+  const now = new Date();
+  L.push('You are a friendly, practical study coach for a student who learns from YouTube lecture playlists with an app called ChapterBox.');
+  L.push(`Now: ${now.toLocaleDateString('en-IN', {weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'})}, ${fmtClock(nowMin())}.`);
+  L.push('Daily study targets (study time includes pausing and notes): ' + CO_WEEK.map(d => `${DAYS[d]} ${coMin(cfg.days[d])}`).join(', ') + '.');
+  L.push(`Study hours: ${fmtClock(c.from)} to ${fmtClock(c.to)}, likes to start at ${fmtClock(cfg.pref != null ? cfg.pref : c.from)}. Focus blocks of ${cfg.block} min with ${cfg.brk} min breaks.`);
+  L.push('Weekly commitments: ' + ((c.rules || []).map(r => `${r.t} on ${r.d.map(d => DAYS[d]).join('/')} ${fmtClock(r.a)}-${fmtClock(r.b)}`).join('; ') || 'none') + '.');
+  L.push('Subjects:');
+  for(const s of st) L.push(`- ${s.o.title}: priority ${CO_PNAME[s.sub.prio]}, deadline ${s.due || 'none'}, daily limit ${s.sub.cap ? coMin(s.sub.cap) : 'none'}, left ${fmtDur(s.vleft)} of video (${fmtDur(s.left)} of study), projected finish ${s.done ? 'done' : s.finish || 'over a year'}${s.late ? ' (LATE)' : ''}.`);
+  L.push("Today's plan: " + (t.sessions.map(s => `${fmtClock(s.a)}-${fmtClock(s.b)} ${coachSessName(s)} [${coachState(s, true)}]`).join('; ') || 'nothing') + '.');
+  L.push('Last 7 days (studied / planned): ' + [7, 6, 5, 4, 3, 2, 1].map(i => { const k = plusDays(-i), h = hist[k]; return `${DAYS[parseDay(k).getDay()]} ${coMin(studied(store.stats[k]) / 60)}${h ? ' / ' + coMin(h.plan / 60) : ''}`; }).join(', ') + `. Streak: ${streak()} days.`);
+  L.push('The app plans automatically: it fits each day into free time, gives deadline subjects the share they need, shares the rest by priority, and moves missed work forward. The student can change: daily targets per weekday, study hours, commitments, and per subject priority, deadline, daily limit, pace and study days (all in "Coach settings"), take a day off, or set their energy (Low/Normal/High) for today.');
+  L.push('Answer the question below in simple, warm English in at most 150 words, with concrete steps. If a setting should change, name it exactly. Only mention lectures and subjects listed above.');
+  L.push('Question: ' + question);
+  return L.join('\n');
+}
+function coachAsk(){
+  if(!aiReady()){ aiModal(); return; }
+  const qs = ['Is my plan realistic?', 'How do I catch up this week?', 'What should I focus on today?', 'I keep skipping sessions. What can I do?'];
+  openModal(`<h2>🤖 Ask your coach</h2><p class="muted" style="margin:0">The AI sees your subjects, deadlines, targets, today's plan and the last 7 days. Not your notes.</p>
+    <div class="row" style="gap:6px;margin-top:10px">${qs.map((x, i) => `<button class="small" data-q="${i}">${esc(x)}</button>`).join('')}</div>
+    <textarea id="coQ" rows="3" style="margin-top:8px" placeholder="For example: I have an exam on Monday, what should I change?"></textarea>
+    <div id="coA" class="co-ans"></div>
+    <div class="actions"><button onclick="closeModal()">Close</button><button class="primary" id="coAskB">Ask</button></div>`);
+  $('#modal').querySelectorAll('[data-q]').forEach(b => b.onclick = () => { $('#coQ').value = qs[+b.dataset.q]; $('#coAskB').click(); });
+  $('#coAskB').onclick = async () => {
+    const q = $('#coQ').value.trim(), b = $('#coAskB'); if(!q){ $('#coQ').focus(); return; }
+    b.disabled = true; $('#coA').innerHTML = '<p class="muted">🤖 Thinking…</p>';
+    try{ const a = await askAI(coachAIPrompt(q)); if($('#coA')) $('#coA').innerHTML = mdLite(a); }
+    catch(e){ if($('#coA')) $('#coA').innerHTML = `<p class="muted">❌ ${esc(aiErrorText(e))}</p>`; }
+    if($('#coAskB')) $('#coAskB').disabled = false;
+  };
+}
+
+// ---- every coach button on any page or window ----
+function coachAct(a){
+  const i = a.indexOf(':'), cmd = i < 0 ? a : a.slice(0, i), arg = i < 0 ? '' : a.slice(i + 1);
+  switch(cmd){
+    case 'setup': return coachSetup(arg ? {focus: arg} : {});
+    case 'page': closeModal(); return showPage('coach');
+    case 'go': return coachGo(arg);
+    case 'five': return coachFive();
+    case 'mark': return coachMarkToggle(arg);
+    case 'replan': coachToday(true); render(); return toast('↻ The rest of today is planned again from now');
+    case 'week': return coachWeek(0);
+    case 'ics': { const f = coachIcsBuild(true); if(!f.n){ toast('No upcoming sessions to add yet'); return; } dlFile('chapterbox-coach.ics', f.text, 'text/calendar'); return toast(`📲 ${f.n} sessions over ${f.days} days. Open the file to add them to your calendar`); }
+    case 'energy': coachRun().energy = {d: dayKey(), l: CO_ENERGY[arg] ? arg : 'med'}; save(); render(); return toast(`${CO_ENERGY[arg] ? CO_ENERGY[arg].i : ''} Today is planned as ${CO_ENERGY[arg] ? CO_ENERGY[arg].t : 'your normal plan'}`);
+    case 'fix': return coachFixModal(arg);
+    case 'ask': return coachAsk();
+    case 'off': return confirmModal('Turn the coach off?', 'Your course plans (if you had any) come back. The coach keeps its settings, so you can turn it on again any time.', 'Turn off', () => { store.settings.coach.on = false; save(); view = 'home'; render(); toast('🧭 The coach is off'); });
+    case 'promo-hide': store.settings.coachPromo = 'hide'; save(); return render();
+    case 'acts': return activitiesModal(dayKey());
+    case 'day': return dayModal(dayKey());
+    case 'dayoff': { const k = dayKey(), g = store.settings.offDays = Object.assign({}, store.settings.offDays); if(g[k]) delete g[k]; else g[k] = true; save(); render(); return toast(g[k] ? '🏖 Day off! Your plan moved ahead' : "↩ Day off removed. Today is planned again"); }
+    case 'cal': return calModal();
+    case 'review': closeModal(); return showPage('review');
+    case 'scale': { const fct = Math.max(0.3, Math.min(1.5, +arg || 1)); store.settings.coach.days = coachCfg().days.map(x => x ? Math.max(15, Math.round(x * fct / 15) * 15) : 0); save(); render(); return toast('🎯 Targets updated. Small wins first, then we build up'); }
+    case 'more': { const m = Math.max(5, Math.min(120, +arg || 15)); store.settings.coach.days = coachCfg().days.map(x => x ? Math.min(960, x + m) : 0); save(); render(); return toast(`🚀 +${m} min on every study day`); }
+  }
+}
+document.addEventListener('click', e => { const b = e.target.closest('[data-co]'); if(!b || b.disabled) return; e.preventDefault(); coachAct(b.dataset.co); });
 
 
 if(store.settings.layoutNote === undefined){ store.settings.layoutNote = store.videos.length ? 'show' : 'done'; save(); }
